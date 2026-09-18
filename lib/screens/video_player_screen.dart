@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'dart:async';
-
+import '../services/video_cache_manager.dart';
 class VideoPlayerScreen extends StatefulWidget {
   final String videoPath;
   final String videoTitle;
@@ -26,7 +26,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
   bool isInitialized = false;
   bool isLandscape = false;
 
-  // ✅ Controls visibility
   bool _showControls = true;
   Timer? _hideTimer;
 
@@ -38,7 +37,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   Future<void> initializePlayer() async {
     if (widget.isOnline) {
-      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoPath));
+      // Check the cache first — if this video was watched before and is
+      // still fresh, this returns instantly from local storage instead of
+      // hitting Cloudinary's network again
+      final file = await VideoCacheManager.instance.getSingleFile(widget.videoPath);
+      _controller = VideoPlayerController.file(file);
     } else {
       _controller = VideoPlayerController.contentUri(Uri.parse(widget.videoPath));
     }
@@ -52,7 +55,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,
       ]);
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky); // ✅ ADD
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     }
 
     setState(() {
@@ -62,13 +65,13 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     });
 
     _controller.play();
-    _startHideTimer(); // ✅ auto-hide controls after 3 seconds
+    _startHideTimer();
   }
   @override
   void dispose() {
     _hideTimer?.cancel();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge); // ✅ ADD
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _controller.dispose();
     super.dispose();
   }
@@ -78,7 +81,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
       if (_controller.value.isPlaying) {
         _controller.pause();
         isPlaying = false;
-        // ✅ Keep controls visible when paused
         _hideTimer?.cancel();
       } else {
         _controller.play();
@@ -88,7 +90,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     });
   }
 
-  // ✅ Show controls on tap, auto-hide after 3 seconds
   void _onTapScreen() {
     setState(() => _showControls = !_showControls);
     if (_showControls) {
@@ -118,12 +119,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
-  // ✅ LANDSCAPE LAYOUT
   Widget _buildLandscapeLayout() {
     return Stack(
       children: [
 
-        // Video fills entire screen
         Center(
           child: isInitialized
               ? SizedBox.expand(
@@ -139,7 +138,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               : CircularProgressIndicator(color: Colors.white),
         ),
 
-        // ✅ Controls overlay — shown/hidden on tap
         AnimatedOpacity(
           opacity: _showControls ? 1.0 : 0.0,
           duration: Duration(milliseconds: 300),
@@ -160,7 +158,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
             child: Column(
               children: [
 
-                // ── TOP BAR ──
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(
@@ -191,13 +188,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
                 Spacer(),
 
-                // ── BOTTOM CONTROLS ──
                 Padding(
                   padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
                   child: Column(
                     children: [
 
-                      // Progress bar
                       if (isInitialized)
                         VideoProgressIndicator(
                           _controller,
@@ -211,7 +206,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
                       SizedBox(height: 10),
 
-                      // Play/Pause + seek buttons
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -247,7 +241,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
                       SizedBox(height: 8),
 
-                      // Time display
                       if (isInitialized)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -276,7 +269,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
-  // ✅ PORTRAIT LAYOUT
   Widget _buildPortraitLayout() {
     return SafeArea(
       child: Stack(
@@ -285,7 +277,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           Column(
             children: [
 
-              // ── TOP BAR ──
               Padding(
                 padding: EdgeInsets.all(16),
                 child: Row(
@@ -311,7 +302,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 ),
               ),
 
-              // ── VIDEO ──
               Expanded(
                 child: Center(
                   child: isInitialized
@@ -323,7 +313,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 ),
               ),
 
-              // ── CONTROLS ──
               AnimatedOpacity(
                 opacity: _showControls ? 1.0 : 0.0,
                 duration: Duration(milliseconds: 300),
@@ -404,7 +393,6 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
-  // ✅ Format duration as mm:ss
   String _formatDuration(Duration duration) {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../services/api_service.dart';
+import '../services/video_cache_manager.dart';
 
 class ShortsPlayerScreen extends StatefulWidget {
   final List<dynamic> videos;
@@ -28,19 +29,16 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
     _currentIndex = widget.initialIndex;
     _pageController = PageController(initialPage: widget.initialIndex);
 
-    // Force portrait mode for shorts
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
     ]);
 
-    // Hide status bar for fullscreen feel
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   @override
   void dispose() {
     _pageController.dispose();
-    // Restore status bar when leaving
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -55,7 +53,6 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
       body: Stack(
         children: [
 
-          // ── VIDEO PAGES ──
           PageView.builder(
             controller: _pageController,
             scrollDirection: Axis.vertical,
@@ -71,7 +68,6 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             },
           ),
 
-          // ── TOP BAR ──
           Positioned(
             top: 0,
             left: 0,
@@ -128,7 +124,6 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             ),
           ),
 
-          // ── SWIPE HINT ──
           if (_currentIndex == 0)
             Positioned(
               bottom: 100,
@@ -151,7 +146,6 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
   }
 }
 
-// ── INDIVIDUAL SHORT VIDEO ITEM ──
 class ShortVideoItem extends StatefulWidget {
   final dynamic video;
   final bool isActive;
@@ -181,9 +175,10 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
 
   Future<void> _initVideo() async {
     try {
-      _controller = VideoPlayerController.networkUrl(
-        Uri.parse(widget.video['url']),
-      );
+      // Check the local cache first — repeat views of the same short
+      // load instantly from device storage instead of hitting Cloudinary again
+      final file = await VideoCacheManager.instance.getSingleFile(widget.video['url']);
+      _controller = VideoPlayerController.file(file);
 
       await _controller!.initialize();
       _controller!.setLooping(true);
@@ -194,7 +189,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
         _controller!.play();
         setState(() => _isPlaying = true);
 
-        // Log this short to watch history
         ApiService.logWatchHistory(
           childId: 1,
           videoId: widget.video['id'],
@@ -210,11 +204,9 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
     super.didUpdateWidget(oldWidget);
 
     if (widget.isActive && !oldWidget.isActive) {
-      // This video became active — play it
       _controller?.play();
       setState(() => _isPlaying = true);
     } else if (!widget.isActive && oldWidget.isActive) {
-      // This video became inactive — pause it
       _controller?.pause();
       setState(() => _isPlaying = false);
     }
@@ -237,7 +229,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
       setState(() => _isPlaying = true);
     }
 
-    // Hide controls after 2 seconds
     Future.delayed(Duration(seconds: 2), () {
       if (mounted) setState(() => _showControls = false);
     });
@@ -251,7 +242,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
         fit: StackFit.expand,
         children: [
 
-          // ── VIDEO ──
           _isInitialized
               ? FittedBox(
             fit: BoxFit.cover,
@@ -271,7 +261,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             ),
           ),
 
-          // ── GRADIENT OVERLAY ──
           Positioned(
             bottom: 0,
             left: 0,
@@ -291,7 +280,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             ),
           ),
 
-          // ── VIDEO INFO ──
           Positioned(
             bottom: 30,
             left: 16,
@@ -299,7 +287,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Category badge
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
@@ -316,7 +303,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
                   ),
                 ),
                 SizedBox(height: 8),
-                // Title
                 Text(
                   widget.video['title'] ?? 'Video',
                   style: TextStyle(
@@ -328,7 +314,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4),
-                // Age tag
                 Text(
                   'Age ${widget.video['age_min']}-${widget.video['age_max']} · ${widget.video['duration']}',
                   style: TextStyle(
@@ -340,14 +325,12 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             ),
           ),
 
-          // ── RIGHT SIDE ACTIONS ──
           Positioned(
             bottom: 30,
             right: 16,
             child: Column(
               children: [
 
-                // Safe badge
                 Container(
                   width: 44,
                   height: 44,
@@ -360,7 +343,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
 
                 SizedBox(height: 16),
 
-                // Age badge
                 Container(
                   width: 44,
                   height: 44,
@@ -384,7 +366,6 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             ),
           ),
 
-          // ── PLAY/PAUSE INDICATOR ──
           if (_showControls)
             Center(
               child: Container(
