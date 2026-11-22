@@ -1,8 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:async';
 import '../services/api_service.dart';
 import 'video_player_screen.dart';
-import 'dart:async';
 import '../screen_time_service.dart';
+
+// ── Colors used on this screen ──
+const Color _schoolBlue = Color(0xFF185FA5);
+const Color _alertRed = Color(0xFFC93636); // darker red so white text stays readable
+const Color _pageBg = Color(0xFFF6F4FF);
+const Color _ink = Color(0xFF26215C);
+const Color _muted = Color(0xFF5A5878);
+const Color _glass = Color(0x33FFFFFF); // white at 20%
+const Color _fieldBg = Color(0xFFF1F6FC);
+const Color _fieldBorder = Color(0xFFD5E3F3);
+
+// Colors and icon for one lesson category
+class _CategoryStyle {
+  final Color color;
+  final Color bg;
+  final IconData icon;
+  const _CategoryStyle(this.color, this.bg, this.icon);
+}
 
 class SchoolVideosScreen extends StatefulWidget {
   const SchoolVideosScreen({super.key});
@@ -23,38 +42,28 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
   bool isInvalidCode = false;
   Timer? _timer;
 
-  // ── Standard ID labels ──
-  final Map<String, String> standardLabels = {
-    '01': 'Class 1',
-    '02': 'Class 2',
-    '03': 'Class 3',
-    '04': 'Class 4',
-    '05': 'Class 5',
+  // The codes that were actually searched (the text fields can change after)
+  String _searchedSchoolId = '';
+  String _searchedStandardId = '';
+
+  // Allows letters, numbers, and underscore only — matches the format
+  // used for School ID and Class ID (e.g. R_SCHOOL, SS1998_LKG_B)
+  final _idFormatter = FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_]'));
+
+  // Category colors + icons. Teachers can type any category, so anything
+  // not listed here falls back to the Education style.
+  static const Map<String, _CategoryStyle> _categoryStyles = {
+    'education':  _CategoryStyle(Color(0xFF185FA5), Color(0xFFE6F1FB), Icons.menu_book_rounded),
+    'creativity': _CategoryStyle(Color(0xFF993556), Color(0xFFF9E8EF), Icons.palette_rounded),
+    'nature':     _CategoryStyle(Color(0xFF3B6D11), Color(0xFFEAF3DE), Icons.eco_rounded),
+    'stories':    _CategoryStyle(Color(0xFF854F0B), Color(0xFFFAEEDA), Icons.auto_stories_rounded),
+    'music':      _CategoryStyle(Color(0xFF993C1D), Color(0xFFFAECE7), Icons.music_note_rounded),
   };
 
-  final Map<String, Color> categoryColors = {
-    'Education':  Color(0xFF185FA5),
-    'Creativity': Color(0xFF993556),
-    'Nature':     Color(0xFF3B6D11),
-    'Stories':    Color(0xFF854F0B),
-    'Music':      Color(0xFF993C1D),
-  };
-
-  final Map<String, Color> categoryBgColors = {
-    'Education':  Color(0xFFE6F1FB),
-    'Creativity': Color(0xFFF9E8EF),
-    'Nature':     Color(0xFFEAF3DE),
-    'Stories':    Color(0xFFFAEEDA),
-    'Music':      Color(0xFFFAECE7),
-  };
-
-  final Map<String, String> categoryIcons = {
-    'Education':  '📚',
-    'Creativity': '🎨',
-    'Nature':     '🌿',
-    'Stories':    '📖',
-    'Music':      '🎵',
-  };
+  _CategoryStyle _styleFor(String category) {
+    return _categoryStyles[category.trim().toLowerCase()] ??
+        _categoryStyles['education']!;
+  }
 
   @override
   void initState() {
@@ -63,6 +72,7 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
   }
 
   void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(Duration(seconds: 1), (timer) async {
       await ScreenTimeService.addSeconds(1);
     });
@@ -76,19 +86,26 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
     super.dispose();
   }
 
+  // Only letters, numbers, and underscore allowed — no fixed length
+  bool _isValidId(String value) {
+    return RegExp(r'^[A-Za-z0-9_]+$').hasMatch(value);
+  }
+
   Future<void> _searchVideos() async {
     final schoolId = _schoolIdController.text.trim();
     final standardId = _standardIdController.text.trim();
 
     // ── Validation ──
-    if (schoolId.isEmpty || schoolId.length != 4) {
-      _showError('Please enter a valid 4-digit School ID');
+    if (schoolId.isEmpty || !_isValidId(schoolId)) {
+      _showError('Please enter a valid School ID (letters, numbers, underscore)');
       return;
     }
-    if (standardId.isEmpty || standardId.length != 6) {
-      _showError('Please enter a valid 6-digit Class ID');
+    if (standardId.isEmpty || !_isValidId(standardId)) {
+      _showError('Please enter a valid Class ID (letters, numbers, underscore)');
       return;
     }
+
+    FocusScope.of(context).unfocus();
 
     setState(() {
       isLoading = true;
@@ -98,10 +115,13 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
     });
 
     final result = await ApiService.getSchoolVideos(schoolId, standardId);
+    if (!mounted) return;
 
     setState(() {
       isLoading = false;
       hasSearched = true;
+      _searchedSchoolId = schoolId;
+      _searchedStandardId = standardId;
       if (result.isEmpty) {
         isInvalidCode = true;
         videos = [];
@@ -116,393 +136,591 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Color(0xFFE24B4A),
+        backgroundColor: _alertRed,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
+  // Back to the code card, keeping what the parent typed
+  void _changeCode() {
+    setState(() {
+      hasSearched = false;
+      isInvalidCode = false;
+      videos = [];
+    });
+  }
+
+  // Duration can arrive as seconds (new portal uploads) or as text
+  // (older rows like "2:30"). Show seconds as m:ss, text as it is.
+  String _formatDuration(dynamic d) {
+    if (d == null) return '';
+    int? secs;
+    if (d is num) {
+      secs = d.toInt();
+    } else {
+      secs = int.tryParse(d.toString().trim());
+    }
+    if (secs == null) return d.toString();
+    final m = secs ~/ 60;
+    final s = (secs % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  // "SS1998_LKG_B" -> "LKG_B" (drops the school prefix for the small chip)
+  String get _classChipLabel {
+    final i = _searchedStandardId.indexOf('_');
+    if (i == -1 || i == _searchedStandardId.length - 1) {
+      return _searchedStandardId;
+    }
+    return _searchedStandardId.substring(i + 1);
+  }
+
+  void _openVideo(dynamic video) {
+    _timer?.cancel();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VideoPlayerScreen(
+          videoPath: video['url'],
+          videoTitle: video['title'],
+          isOnline: true,
+        ),
+      ),
+    ).then((_) => _startTimer());
+  }
+
+  // ─────────────────────────────────────────
+  // BUILD
+  // ─────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Color(0xFF185FA5),
-      body: SafeArea(
-        child: Column(
-          children: [
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _pageBg,
+        // The page scrolls, so the keyboard can never cause an overflow error
+        body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
 
-            // ── HEADER ──
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(
+              _buildHeaderWithCard(),
+
+              SizedBox(height: 24),
+
+              if (!hasSearched)
+                _buildHowItWorks()
+              else if (isInvalidCode)
+                _buildInvalidState()
+              else
+                _buildLessons(),
+
+              SizedBox(height: MediaQuery.of(context).padding.bottom + 28),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // BLUE HEADER + CARD THAT OVERLAPS IT
+  // ─────────────────────────────────────────
+  Widget _buildHeaderWithCard() {
+    final topPad = MediaQuery.of(context).padding.top;
+    final blueHeight = topPad + 176;
+    final showSummary = hasSearched && !isInvalidCode;
+
+    return Stack(
+      children: [
+
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: blueHeight,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(20, topPad + 16, 20, 0),
+            decoration: BoxDecoration(
+              color: _schoolBlue,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(32),
+                bottomRight: Radius.circular(32),
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Row(
                 children: [
-
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: Color(0xFF0D4A8A),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(Icons.arrow_back, color: Colors.white70, size: 18),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('School Videos',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
-                          Text('Teacher uploaded lessons',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFB5D4F4))),
-                        ],
-                      ),
-                      Spacer(),
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: Color(0xFF0D4A8A),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(child: Text('🏫', style: TextStyle(fontSize: 20))),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 16),
-
-                  // ── SCHOOL ID INPUT CARD ──
-                  Container(
-                    padding: EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Color(0xFF0D4A8A),
+                  // Back button
+                  Material(
+                    color: _glass,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(14),
+                      onTap: () => Navigator.pop(context),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24),
+                      ),
                     ),
+                  ),
+                  SizedBox(width: 14),
+                  Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Text(
-                          'Enter your school code',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Get this from your school or teacher',
-                          style: TextStyle(fontSize: 10, color: Color(0xFFB5D4F4)),
-                        ),
-
-                        SizedBox(height: 12),
-
-                        // School ID field
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('School ID (4 digits)',
-                                      style: TextStyle(fontSize: 10, color: Color(0xFFB5D4F4))),
-                                  SizedBox(height: 4),
-                                  TextField(
-                                    controller: _schoolIdController,
-                                    keyboardType: TextInputType.number,
-                                    maxLength: 4,
-                                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 4),
-                                    decoration: InputDecoration(
-                                      hintText: '2304',
-                                      hintStyle: TextStyle(color: Colors.white30, fontSize: 18, letterSpacing: 4),
-                                      filled: true,
-                                      fillColor: Color(0xFF185FA5),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                      counterText: '',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            SizedBox(width: 10),
-
-                            // Standard ID field
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Class ID (6 digits)',
-                                      style: TextStyle(fontSize: 10, color: Color(0xFFB5D4F4))),
-                                  SizedBox(height: 4),
-                                  TextField(
-                                    controller: _standardIdController,
-                                    keyboardType: TextInputType.number,
-                                    maxLength: 6,
-                                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 4),
-                                    decoration: InputDecoration(
-                                      hintText: '230401',
-                                      hintStyle: TextStyle(color: Colors.white30, fontSize: 18, letterSpacing: 4),
-                                      filled: true,
-                                      fillColor: Color(0xFF185FA5),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                      counterText: '',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        SizedBox(height: 12),
-
-                        // Find Videos button
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: isLoading ? null : _searchVideos,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFFE24B4A),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              padding: EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            child: isLoading
-                                ? SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                            )
-                                : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.search, color: Colors.white, size: 16),
-                                SizedBox(width: 6),
-                                Text('Find Videos',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
-                              ],
-                            ),
+                          'School Videos',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            height: 1.1,
+                            color: Colors.white,
                           ),
                         ),
-
+                        Text(
+                          'Lessons from your teacher',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFDCEBFA),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: _glass, shape: BoxShape.circle),
+                    child: Icon(Icons.school_rounded, color: Colors.white, size: 24),
+                  ),
                 ],
               ),
             ),
+          ),
+        ),
 
-            SizedBox(height: 16),
+        // The card sits on top of the lower part of the blue header
+        Padding(
+          padding: EdgeInsets.fromLTRB(20, blueHeight - 84, 20, 0),
+          child: showSummary ? _buildSummaryCard() : _buildCodeCard(),
+        ),
 
-            // ── WHITE SECTION ──
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Color(0xFFF8F7FF),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24),
+      ],
+    );
+  }
+
+  BoxDecoration get _cardDecoration => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(24),
+    boxShadow: [
+      BoxShadow(
+        color: Color(0x2E185FA5),
+        blurRadius: 18,
+        offset: Offset(0, 6),
+      ),
+    ],
+  );
+
+  // ── Card with the two code fields ──
+  Widget _buildCodeCard() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(20),
+      decoration: _cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Enter your school code',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
+          ),
+          SizedBox(height: 2),
+          Text(
+            'Get these from your school or teacher',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _muted),
+          ),
+
+          SizedBox(height: 16),
+          _buildLabel('School ID'),
+          SizedBox(height: 6),
+          _buildField(
+            controller: _schoolIdController,
+            hint: 'e.g. R_SCHOOL',
+            action: TextInputAction.next,
+          ),
+
+          SizedBox(height: 14),
+          _buildLabel('Class ID'),
+          SizedBox(height: 6),
+          _buildField(
+            controller: _standardIdController,
+            hint: 'e.g. SS1998_LKG_B',
+            action: TextInputAction.search,
+            onSubmitted: (_) => _searchVideos(),
+          ),
+
+          SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: isLoading ? null : _searchVideos,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _alertRed,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: _alertRed.withOpacity(0.7),
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: isLoading
+                  ? SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
+              )
+                  : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.search_rounded, size: 24, color: Colors.white),
+                  SizedBox(width: 8),
+                  Text(
+                    'Find Videos',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
-                ),
-                child: !hasSearched
-                // ── INITIAL STATE ──
-                    ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('🏫', style: TextStyle(fontSize: 60)),
-                    SizedBox(height: 16),
-                    Text('Enter your school code',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF185FA5))),
-                    SizedBox(height: 8),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 40),
-                      child: Text(
-                        'Ask your teacher for the School ID and Class ID to see your lessons',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                    // ID system explanation
-                    Container(
-                      margin: EdgeInsets.symmetric(horizontal: 24),
-                      padding: EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Color(0xFFE6F1FB),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.info_outline, color: Color(0xFF185FA5), size: 16),
-                              SizedBox(width: 8),
-                              Text('How it works',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
-                            ],
-                          ),
-                          SizedBox(height: 8),
-                          Text('School ID: 4 digits (e.g. 2304)\nClass ID: 6 digits (e.g. 230401 for Class 1)',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF185FA5))),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-                    : isInvalidCode
-                // ── INVALID CODE STATE ──
-                    ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('❌', style: TextStyle(fontSize: 50)),
-                    SizedBox(height: 12),
-                    Text('Invalid school or class code',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey)),
-                    SizedBox(height: 6),
-                    Text('Please check your School ID and Class ID\nand try again',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
-                  ],
-                )
-                // ── VIDEOS LIST ──
-                    : Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      child: Row(
-                        children: [
-                          Text('${videos.length} lesson${videos.length != 1 ? 's' : ''} found',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
-                          Spacer(),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Color(0xFFE6F1FB),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Class ${_standardIdController.text.substring(4)}',
-                              style: TextStyle(fontSize: 10, color: Color(0xFF185FA5), fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView.builder(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: videos.length,
-                        itemBuilder: (context, index) {
-                          final video = videos[index];
-                          final category = video['category'] ?? 'Education';
-                          final color = categoryColors[category] ?? Color(0xFF185FA5);
-                          final bg = categoryBgColors[category] ?? Color(0xFFE6F1FB);
-                          final icon = categoryIcons[category] ?? '📚';
-
-                          return GestureDetector(
-                            onTap: () {
-                              _timer?.cancel();
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => VideoPlayerScreen(
-                                    videoPath: video['url'],
-                                    videoTitle: video['title'],
-                                    isOnline: true,
-                                  ),
-                                ),
-                              ).then((_) => _startTimer());
-                            },
-                            child: Container(
-                              margin: EdgeInsets.only(bottom: 10),
-                              padding: EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
-                              ),
-                              child: Row(
-                                children: [
-
-                                  Container(
-                                    width: 52,
-                                    height: 52,
-                                    decoration: BoxDecoration(
-                                      color: bg,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Center(child: Text(icon, style: TextStyle(fontSize: 24))),
-                                  ),
-
-                                  SizedBox(width: 12),
-
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          video['title'] ?? 'Lesson',
-                                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF26215C)),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(height: 4),
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding: EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                              decoration: BoxDecoration(
-                                                color: bg,
-                                                borderRadius: BorderRadius.circular(20),
-                                              ),
-                                              child: Text(category,
-                                                  style: TextStyle(fontSize: 9, color: color, fontWeight: FontWeight.w500)),
-                                            ),
-                                            SizedBox(width: 6),
-                                            Text(
-                                              video['duration'] ?? '',
-                                              style: TextStyle(fontSize: 10, color: Colors.grey),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: Color(0xFFE6F1FB),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(Icons.play_arrow, color: Color(0xFF185FA5), size: 18),
-                                  ),
-
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
 
-          ],
+  Widget _buildLabel(String text) {
+    return Text(
+      text,
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink),
+    );
+  }
+
+  Widget _buildField({
+    required TextEditingController controller,
+    required String hint,
+    required TextInputAction action,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    OutlineInputBorder border(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: c, width: 2),
+    );
+
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.text,
+      textCapitalization: TextCapitalization.characters,
+      textInputAction: action,
+      inputFormatters: [_idFormatter],
+      onSubmitted: onSubmitted,
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _ink),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF66647F),
+        ),
+        filled: true,
+        fillColor: _fieldBg,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        enabledBorder: border(_fieldBorder),
+        focusedBorder: border(_schoolBlue),
+      ),
+    );
+  }
+
+  // ── Small card shown after lessons are found ──
+  Widget _buildSummaryCard() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: _cardDecoration,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Showing lessons for',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted),
+                ),
+                Text(
+                  '$_searchedSchoolId · $_searchedStandardId',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 12),
+          OutlinedButton(
+            onPressed: _changeCode,
+            style: OutlinedButton.styleFrom(
+              minimumSize: Size(0, 44),
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              foregroundColor: _schoolBlue,
+              side: BorderSide(color: _schoolBlue, width: 2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: Text(
+              'Change',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // STATE 1 — HOW IT WORKS
+  // ─────────────────────────────────────────
+  Widget _buildHowItWorks() {
+    final steps = [
+      'Ask your teacher for the School ID and Class ID',
+      'Type them in above and tap Find Videos',
+      'Watch the lessons made for your class',
+    ];
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.fromLTRB(18, 18, 18, 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'How it works',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _schoolBlue),
+          ),
+          SizedBox(height: 12),
+          for (int i = 0; i < steps.length; i++)
+            Padding(
+              padding: EdgeInsets.only(bottom: 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: _schoolBlue, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '${i + 1}',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      steps[i],
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // STATE 2 — INVALID CODE
+  // ─────────────────────────────────────────
+  Widget _buildInvalidState() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.all(24),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: Color(0xFFE6F1FB), shape: BoxShape.circle),
+            child: Icon(Icons.search_off_rounded, size: 38, color: _schoolBlue),
+          ),
+          SizedBox(height: 14),
+          Text(
+            'We could not find that class',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Please check the School ID and Class ID and try again.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.35, color: _muted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // STATE 3 — LESSONS FOUND
+  // ─────────────────────────────────────────
+  Widget _buildLessons() {
+    return Column(
+      children: [
+
+        Padding(
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${videos.length} lesson${videos.length != 1 ? 's' : ''} found',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Color(0xFFE6F1FB),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  _classChipLabel,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _schoolBlue),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        for (final video in videos) _buildLessonCard(video),
+
+      ],
+    );
+  }
+
+  Widget _buildLessonCard(dynamic video) {
+    final String title = (video['title'] ?? 'Lesson').toString();
+    final String category = (video['category'] ?? 'Education').toString();
+    final style = _styleFor(category);
+    final duration = _formatDuration(video['duration']);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        elevation: 1,
+        shadowColor: Color(0x143C3489),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () => _openVideo(video),
+          child: Padding(
+            padding: EdgeInsets.all(14),
+            child: Row(
+              children: [
+
+                // Category icon tile
+                Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: style.bg,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(style.icon, size: 32, color: style.color),
+                ),
+
+                SizedBox(width: 14),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          color: _ink,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: style.bg,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: style.color,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (duration.isNotEmpty) ...[
+                            SizedBox(width: 8),
+                            Text(
+                              duration,
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(width: 10),
+
+                // Play button
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: _schoolBlue, shape: BoxShape.circle),
+                  child: Icon(Icons.play_arrow_rounded, size: 28, color: Colors.white),
+                ),
+
+              ],
+            ),
+          ),
         ),
       ),
     );

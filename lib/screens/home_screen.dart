@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'online_screen.dart';
 import 'offline_screen.dart';
 import 'parent_dashboard_screen.dart';
@@ -7,6 +9,16 @@ import 'locked_screen.dart';
 import '../screen_time_service.dart';
 import '../services/api_service.dart';
 import 'school_videos_screen.dart';
+
+// ── Colors used on this screen ──
+const Color _brandPurple = Color(0xFF3C3489);
+const Color _brandRed = Color(0xFFE24B4A);
+const Color _pageBg = Color(0xFFF6F4FF);
+const Color _onlineRed = Color(0xFFC93636);   // slightly darker red so white text stays readable
+const Color _offlineGreen = Color(0xFF0F7A5A);
+const Color _schoolBlue = Color(0xFF185FA5);  // same blue as the School Videos screen
+const Color _mutedText = Color(0xFF5A5878);
+const Color _glass = Color(0x33FFFFFF);       // white at 20% — for icon circles
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,10 +33,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int limitSeconds = 2700;
   Timer? _homeTimer;
 
-  // ✅ stores the parent name loaded from secure storage
+  // stores the parent name loaded from secure storage
   String _parentName = 'Parent';
 
-  // ✅ NEW — stores the real parent ID loaded from secure storage
+  // stores the real parent ID loaded from secure storage
   int _parentId = 0;
 
   @override
@@ -32,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     loadScreenTime();
     _loadParentName();
-    _loadParentId(); // ✅ NEW — load real parentId when screen opens
+    _loadParentId();
     _homeTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       loadScreenTime();
     });
@@ -44,18 +56,20 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  // ✅ reads parent name saved during register/login
+  // reads parent name saved during register/login
   Future<void> _loadParentName() async {
     final name = await ApiService.getParentName();
+    if (!mounted) return;
     setState(() {
       _parentName = name;
     });
   }
 
-  // ✅ NEW — reads real parentId saved during register/login
+  // reads real parentId saved during register/login
   Future<void> _loadParentId() async {
     final id = await ApiService.getParentId();
-    print('✅ Loaded parentId: $id'); // ADD THIS
+    print('✅ Loaded parentId: $id');
+    if (!mounted) return;
     setState(() {
       _parentId = id;
     });
@@ -73,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final used = await ScreenTimeService.getTodaySeconds();
     final limit = await ScreenTimeService.getLimit();
     print('Screen time: $used seconds / $limit seconds');
+    if (!mounted) return;
     setState(() {
       todaySeconds = used;
       limitSeconds = limit;
@@ -81,6 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> checkAndNavigate(Widget screen) async {
     final locked = await ScreenTimeService.isLimitReached();
+    if (!mounted) return;
     if (locked) {
       await Navigator.push(
         context,
@@ -98,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String get screenTimeText {
     final usedMin = todaySeconds ~/ 60;
     final limitMin = limitSeconds ~/ 60;
-    return '$usedMin min / $limitMin min';
+    return '$usedMin / $limitMin min';
   }
 
   double get screenTimeProgress {
@@ -106,358 +122,423 @@ class _HomeScreenState extends State<HomeScreen> {
     return (todaySeconds / limitSeconds).clamp(0.0, 1.0);
   }
 
+  // never shows a negative number if the limit is passed
+  int get minutesLeft => math.max(0, (limitSeconds - todaySeconds) ~/ 60);
+
+  // ─────────────────────────────────────────
+  // BUILD
+  // ─────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Color(0xFF3C3489),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: Color(0xFF3C3489),
-        child: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // white status bar icons on the purple header
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: _pageBg,
+        // scrollable, so small phones never get a "bottom overflowed" error
+        body: SingleChildScrollView(
           child: Column(
             children: [
 
-              // ── TOP SECTION ──
+              _buildHeaderWithScreenTime(),
+
+              // space for the part of the screen-time card that hangs below the header
+              SizedBox(height: 82),
+
               Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    Row(
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _getGreeting(),
-                              style: TextStyle(fontSize: 12, color: Color(0xFFAFA9EC)),
-                            ),
-                            // ✅ CHANGED — was hardcoded 'Hi Arjun!', now dynamic
-                            Text(
-                              'Hi $_parentName!',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        'What shall we watch?',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF26215C),
                         ),
-                        Spacer(),
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Color(0xFFE24B4A),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: Text('🦁', style: TextStyle(fontSize: 22)),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
 
-                    SizedBox(height: 18),
+                    SizedBox(height: 12),
 
-                    // Screen time card
-                    Container(
-                      padding: EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Color(0xFF26215C),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
+                    _buildOnlineCard(),
+
+                    SizedBox(height: 12),
+
+                    // Offline + School side by side, same height
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Today's screen time",
-                                style: TextStyle(fontSize: 11, color: Color(0xFFAFA9EC)),
-                              ),
-                              Text(
-                                screenTimeText,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: screenTimeProgress,
-                              backgroundColor: Color(0xFF3C3489),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                screenTimeProgress > 0.8
-                                    ? Colors.red
-                                    : Color(0xFFE24B4A),
-                              ),
-                              minHeight: 6,
+                          Expanded(
+                            child: _buildSmallCard(
+                              color: _offlineGreen,
+                              icon: Icons.file_download_outlined,
+                              title: 'Offline Videos',
+                              subtitle: 'Saved on this phone, no internet needed',
+                              onTap: () => checkAndNavigate(OfflineVideosScreen()),
                             ),
                           ),
-                          SizedBox(height: 6),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              '${(limitSeconds - todaySeconds) ~/ 60} minutes remaining today',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFAFA9EC)),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: _buildSmallCard(
+                              color: _schoolBlue,
+                              icon: Icons.school_rounded,
+                              title: 'School Videos',
+                              subtitle: 'Lessons from your teacher, by class',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => SchoolVideosScreen()),
+                              ).then((_) => loadScreenTime()),
                             ),
                           ),
                         ],
                       ),
                     ),
 
+                    SizedBox(height: 24),
+
+                    _buildParentButton(),
+
+                    SizedBox(height: MediaQuery.of(context).padding.bottom + 28),
                   ],
                 ),
               ),
 
-              // ── WHITE CARD SECTION ──
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // PURPLE HEADER + SCREEN TIME CARD
+  // ─────────────────────────────────────────
+  Widget _buildHeaderWithScreenTime() {
+    final topPad = MediaQuery.of(context).padding.top;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(24, topPad + 20, 24, 84),
+          decoration: BoxDecoration(
+            color: _brandPurple,
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
+            ),
+          ),
+          child: Row(
+            children: [
               Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF8F7FF),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(28),
-                      topRight: Radius.circular(28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _getGreeting(),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFD9D6F5),
+                      ),
                     ),
-                  ),
-                  padding: EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      Text(
-                        'CHOOSE MODE',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.grey,
-                          letterSpacing: 1.2,
-                        ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Hi $_parentName!',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
                       ),
-
-                      SizedBox(height: 12),
-
-                      Row(
-                        children: [
-
-                          // Online card
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () async {
-                                await checkAndNavigate(OnlineVideosScreen());
-                                loadScreenTime();
-                              },
-                              child: Container(
-                                height: 140,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFE24B4A),
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                padding: EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 38,
-                                      height: 38,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white24,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Center(
-                                        child: Text('🌐', style: TextStyle(fontSize: 18)),
-                                      ),
-                                    ),
-                                    Spacer(),
-                                    Text('Online',
-                                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
-                                    Text('Curated videos',
-                                        style: TextStyle(fontSize: 10, color: Colors.white70)),
-                                    SizedBox(height: 6),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white24,
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Text('● Live',
-                                          style: TextStyle(fontSize: 9, color: Colors.white)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(width: 10),
-
-                          // Offline card
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () async {
-                                await checkAndNavigate(OfflineVideosScreen());
-                                loadScreenTime();
-                              },
-                              child: Container(
-                                height: 140,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFF3C3489),
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                padding: EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 38,
-                                      height: 38,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white12,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Center(
-                                        child: Text('📂', style: TextStyle(fontSize: 18)),
-                                      ),
-                                    ),
-                                    Spacer(),
-                                    Text('Offline',
-                                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
-                                    Text('Parent uploads',
-                                        style: TextStyle(fontSize: 10, color: Colors.white60)),
-                                    SizedBox(height: 6),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white12,
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Text('No internet needed',
-                                          style: TextStyle(fontSize: 9, color: Color(0xFFCECBF6))),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        ],
-                      ),
-
-                      SizedBox(height: 10),
-
-                      // School Videos card
-                  GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => SchoolVideosScreen()),
                     ),
-                    child:
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Color(0xFF185FA5),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Colors.white24,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Center(
-                                child: Text('🏫', style: TextStyle(fontSize: 18)),
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('School Videos',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
-                                Text('Teacher uploaded lessons',
-                                    style: TextStyle(fontSize: 10, color: Colors.white70)),
-                              ],
-                            ),
-                            Spacer(),
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.white24,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text('Coming soon',
-                                  style: TextStyle(fontSize: 9, color: Color(0xFFB5D4F4))),
-                            ),
-
-                          ],
-                        ),
-                      ),
-                  ),
-                      SizedBox(height: 10),
-
-                      // Parent Dashboard button
-                      GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ParentDashboardScreen(parentId: _parentId),
-                          ),
-                        ).then((_) => loadScreenTime()),
-                        child: Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Color(0xFFEEEDFE), width: 1),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFEEEDFE),
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Center(
-                                  child: Text('🛡️', style: TextStyle(fontSize: 16)),
-                                ),
-                              ),
-                              SizedBox(width: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Parent Dashboard',
-                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF3C3489))),
-                                  Text('Watch history · Screen time',
-                                      style: TextStyle(fontSize: 10, color: Colors.grey)),
-                                ],
-                              ),
-                              Spacer(),
-                              Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                    ],
-                  ),
+                  ],
                 ),
               ),
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: _brandRed,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text('🦁', style: TextStyle(fontSize: 26)),
+                ),
+              ),
+            ],
+          ),
+        ),
 
+        // screen time card overlaps the bottom of the header
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: -56,
+          child: _buildScreenTimeCard(),
+        ),
+
+      ],
+    );
+  }
+
+  Widget _buildScreenTimeCard() {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x243C3489),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Screen time today',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: _mutedText,
+                ),
+              ),
+              Text(
+                screenTimeText,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _brandPurple,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: screenTimeProgress,
+              minHeight: 12,
+              backgroundColor: Color(0xFFE6F3F7).withOpacity(0) == Colors.transparent
+                  ? Color(0xFFE6E3F7)
+                  : Color(0xFFE6E3F7),
+              // turns red when more than 80% of the time is used
+              valueColor: AlwaysStoppedAnimation<Color>(
+                screenTimeProgress > 0.8 ? _brandRed : _brandPurple,
+              ),
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            '$minutesLeft ${minutesLeft == 1 ? 'minute' : 'minutes'} left to play and learn',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: _mutedText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // ONLINE (big hero card)
+  // ─────────────────────────────────────────
+  Widget _buildOnlineCard() {
+    return Material(
+      color: _onlineRed,
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(26),
+        onTap: () => checkAndNavigate(OnlineVideosScreen()),
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Online Videos',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 6),
+                    Text(
+                      'Fun videos and Shorts picked for kids',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Watch now',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: _onlineRed,
+                            ),
+                          ),
+                          SizedBox(width: 2),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: _onlineRed),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12),
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  color: _glass,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.play_arrow_rounded, size: 48, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // SMALL CARD (used for Offline and School)
+  // ─────────────────────────────────────────
+  Widget _buildSmallCard({
+    required Color color,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(26),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(26),
+        onTap: onTap,
+        child: Container(
+          constraints: BoxConstraints(minHeight: 196),
+          padding: EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(bottom: 16),
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: _glass,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 28, color: Colors.white),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────
+  // PARENT DASHBOARD BUTTON
+  // ─────────────────────────────────────────
+  Widget _buildParentButton() {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: BorderSide(color: _brandPurple, width: 2),
+    );
+
+    return Material(
+      color: Colors.white,
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ParentDashboardScreen(parentId: _parentId),
+          ),
+        ).then((_) => loadScreenTime()),
+        child: Container(
+          constraints: BoxConstraints(minHeight: 56),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.lock_rounded, size: 22, color: _brandPurple),
+              SizedBox(width: 10),
+              Text(
+                'Parent Dashboard',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _brandPurple,
+                ),
+              ),
             ],
           ),
         ),
