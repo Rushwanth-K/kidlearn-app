@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 // This file handles ALL communication between Flutter and Node.js
 // Think of it as the translator between your app and your server
 
@@ -37,6 +38,7 @@ class ApiService {
   static Future<String> getParentName() async {
     return await _storage.read(key: 'parent_name') ?? 'Parent';
   }
+
   // ── SAVE PARENT ID ──
   static Future<void> saveParentId(int id) async {
     await _storage.write(key: 'parent_id', value: id.toString());
@@ -47,6 +49,7 @@ class ApiService {
     final id = await _storage.read(key: 'parent_id');
     return int.tryParse(id ?? '0') ?? 0;
   }
+
   // ── SAVE CHILD ID ──
   static Future<void> saveChildId(int id) async {
     await _storage.write(key: 'child_id', value: id.toString());
@@ -216,8 +219,29 @@ class ApiService {
     }
   }
 
+  // ── GET CHILDREN (null = the request failed, [] = parent really has no child yet) ──
+  static Future<List<dynamic>?> getChildrenOrNull(int parentId) async {
+    try {
+      final token = await getToken();
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/children/$parentId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body);
+      if (data is List) return data;
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // ── GET SCHOOL VIDEOS ──
-  static Future<List<dynamic>> getSchoolVideos(String schoolId, String standardId) async {
+  static Future<List<dynamic>> getSchoolVideos(String schoolId,
+      String standardId) async {
     try {
       final token = await getToken();
       final response = await http.get(
@@ -286,8 +310,13 @@ class ApiService {
     }
   }
 
-  // ── LOGOUT ──
+// ── LOGOUT ── clears the login and the saved school codes from this phone
   static Future<void> logout() async {
     await deleteToken();
+    await _storage.delete(key: 'parent_id');
+    await _storage.delete(key: 'parent_name');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('saved_school_id');
+    await prefs.remove('saved_class_id');
   }
 }

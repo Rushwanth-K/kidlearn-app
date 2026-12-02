@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import 'video_player_screen.dart';
 import '../screen_time_service.dart';
@@ -46,6 +47,10 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
   String _searchedSchoolId = '';
   String _searchedStandardId = '';
 
+  // Keys used to remember the codes on the phone
+  static const String _prefSchoolId = 'saved_school_id';
+  static const String _prefClassId = 'saved_class_id';
+
   // Allows letters, numbers, and underscore only — matches the format
   // used for School ID and Class ID (e.g. R_SCHOOL, SS1998_LKG_B)
   final _idFormatter = FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_]'));
@@ -69,6 +74,7 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
   void initState() {
     super.initState();
     _startTimer();
+    _restoreSavedCodes();
   }
 
   void _startTimer() {
@@ -84,6 +90,24 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
     _schoolIdController.dispose();
     _standardIdController.dispose();
     super.dispose();
+  }
+
+  // Remembers the codes so the parent does not have to type them every time
+  Future<void> _saveCodes(String schoolId, String standardId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefSchoolId, schoolId);
+    await prefs.setString(_prefClassId, standardId);
+  }
+
+  // When the screen opens: if codes were saved, fill the fields and search straight away
+  Future<void> _restoreSavedCodes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedSchool = prefs.getString(_prefSchoolId);
+    final savedClass = prefs.getString(_prefClassId);
+    if (savedSchool == null || savedClass == null || !mounted) return;
+    _schoolIdController.text = savedSchool;
+    _standardIdController.text = savedClass;
+    _searchVideos();
   }
 
   // Only letters, numbers, and underscore allowed — no fixed length
@@ -130,6 +154,11 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
         videos = result;
       }
     });
+
+    // Only remember codes that actually returned lessons
+    if (result.isNotEmpty) {
+      _saveCodes(schoolId, standardId);
+    }
   }
 
   void _showError(String message) {
@@ -375,7 +404,7 @@ class _SchoolVideosScreenState extends State<SchoolVideosScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _alertRed,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: _alertRed.withOpacity(0.7),
+                disabledBackgroundColor: _alertRed.withValues(alpha: 0.7),
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),

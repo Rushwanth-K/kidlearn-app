@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
+import 'screens/auth_gate.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,7 +16,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         scaffoldBackgroundColor: Color(0xFF7F77DD),
       ),
-      home: const LoginScreen(),
+      // AuthGate checks the saved login first, then opens the right screen
+      home: const AuthGate(),
     );
   }
 }
