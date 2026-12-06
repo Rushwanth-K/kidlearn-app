@@ -3,16 +3,23 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'dart:async';
 import '../services/video_cache_manager.dart';
+import '../services/study_service.dart';
+
 class VideoPlayerScreen extends StatefulWidget {
   final String videoPath;
   final String videoTitle;
   final bool isOnline;
+
+  // Only set for school lessons. When it is set, the time the lesson is
+  // actually playing is measured and saved as study time.
+  final int? schoolVideoId;
 
   const VideoPlayerScreen({
     super.key,
     required this.videoPath,
     required this.videoTitle,
     required this.isOnline,
+    this.schoolVideoId,
   });
 
   @override
@@ -21,253 +28,284 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
-  late VideoPlayerController _controller;
-  bool isPlaying = false;
-  bool isInitialized = false;
-  bool isLandscape = false;
+late VideoPlayerController _controller;
+bool isPlaying = false;
+bool isInitialized = false;
+bool isLandscape = false;
 
-  bool _showControls = true;
-  Timer? _hideTimer;
+bool _showControls = true;
+Timer? _hideTimer;
 
-  @override
-  void initState() {
-    super.initState();
-    initializePlayer();
-  }
+// Runs only while the video is really playing (not paused, not buffering)
+final Stopwatch _studyWatch = Stopwatch();
 
-  Future<void> initializePlayer() async {
-    if (widget.isOnline) {
-      // Check the cache first — if this video was watched before and is
-      // still fresh, this returns instantly from local storage instead of
-      // hitting Cloudinary's network again
-      final file = await VideoCacheManager.instance.getSingleFile(widget.videoPath);
-      _controller = VideoPlayerController.file(file);
-    } else {
-      _controller = VideoPlayerController.contentUri(Uri.parse(widget.videoPath));
-    }
+@override
+void initState() {
+super.initState();
+initializePlayer();
+}
 
-    await _controller.initialize();
+Future<void> initializePlayer() async {
+if (widget.isOnline) {
+// Check the cache first — if this video was watched before and is
+// still fresh, this returns instantly from local storage instead of
+// hitting Cloudinary's network again
+final file = await VideoCacheManager.instance.getSingleFile(widget.videoPath);
+_controller = VideoPlayerController.file(file);
+} else {
+_controller = VideoPlayerController.contentUri(Uri.parse(widget.videoPath));
+}
 
-    final size = _controller.value.size;
-    final videoIsLandscape = size.width > size.height;
-    if (videoIsLandscape) {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    }
+await _controller.initialize();
 
-    setState(() {
-      isInitialized = true;
-      isLandscape = videoIsLandscape;
-      isPlaying = true;
-    });
+// School lessons: start and stop the stopwatch as playback changes
+_controller.addListener(_trackStudyTime);
 
-    _controller.play();
-    _startHideTimer();
-  }
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    _controller.dispose();
-    super.dispose();
-  }
+final size = _controller.value.size;
+final videoIsLandscape = size.width > size.height;
+if (videoIsLandscape) {
+await SystemChrome.setPreferredOrientations([
+DeviceOrientation.landscapeLeft,
+DeviceOrientation.landscapeRight,
+]);
+SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+}
 
-  void togglePlay() {
-    setState(() {
-      if (_controller.value.isPlaying) {
-        _controller.pause();
-        isPlaying = false;
-        _hideTimer?.cancel();
-      } else {
-        _controller.play();
-        isPlaying = true;
-        _startHideTimer();
-      }
-    });
-  }
+setState(() {
+isInitialized = true;
+isLandscape = videoIsLandscape;
+isPlaying = true;
+});
 
-  void _onTapScreen() {
-    setState(() => _showControls = !_showControls);
-    if (_showControls) {
-      _startHideTimer();
-    } else {
-      _hideTimer?.cancel();
-    }
-  }
+_controller.play();
+_startHideTimer();
+}
 
-  void _startHideTimer() {
-    _hideTimer?.cancel();
-    _hideTimer = Timer(Duration(seconds: 3), () {
-      if (mounted && _controller.value.isPlaying) {
-        setState(() => _showControls = false);
-      }
-    });
-  }
+// Counts real watching time only: playing and not buffering.
+// Seeking forward does not add time, because the stopwatch measures real time.
+void _trackStudyTime() {
+if (widget.schoolVideoId == null) return;
+final v = _controller.value;
+final watching = v.isPlaying && !v.isBuffering;
+if (watching && !_studyWatch.isRunning) {
+_studyWatch.start();
+} else if (!watching && _studyWatch.isRunning) {
+_studyWatch.stop();
+}
+}
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: GestureDetector(
-        onTap: _onTapScreen,
-        child: isLandscape ? _buildLandscapeLayout() : _buildPortraitLayout(),
-      ),
-    );
-  }
+@override
+void dispose() {
+_hideTimer?.cancel();
 
-  Widget _buildLandscapeLayout() {
-    return Stack(
-      children: [
+// School lessons: save the seconds the child actually watched
+_studyWatch.stop();
+final lessonId = widget.schoolVideoId;
+if (lessonId != null) {
+StudyService.logSchoolWatch(
+schoolVideoId: lessonId,
+seconds: _studyWatch.elapsed.inSeconds,
+);
+}
 
-        Center(
-          child: isInitialized
-              ? SizedBox.expand(
-            child: FittedBox(
-              fit: BoxFit.fill,
-              child: SizedBox(
-                width: _controller.value.size.width,
-                height: _controller.value.size.height,
-                child: VideoPlayer(_controller),
-              ),
-            ),
-          )
-              : CircularProgressIndicator(color: Colors.white),
-        ),
+SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+_controller.dispose();
+super.dispose();
+}
 
-        AnimatedOpacity(
-          opacity: _showControls ? 1.0 : 0.0,
-          duration: Duration(milliseconds: 300),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black54,
-                  Colors.transparent,
-                  Colors.transparent,
-                  Colors.black54,
-                ],
-                stops: [0.0, 0.3, 0.7, 1.0],
-              ),
-            ),
-            child: Column(
-              children: [
+void togglePlay() {
+setState(() {
+if (_controller.value.isPlaying) {
+_controller.pause();
+isPlaying = false;
+_hideTimer?.cancel();
+} else {
+_controller.play();
+isPlaying = true;
+_startHideTimer();
+}
+});
+}
 
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white24,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(Icons.arrow_back, color: Colors.white, size: 18),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          widget.videoTitle,
-                          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+void _onTapScreen() {
+setState(() => _showControls = !_showControls);
+if (_showControls) {
+_startHideTimer();
+} else {
+_hideTimer?.cancel();
+}
+}
 
-                Spacer(),
+void _startHideTimer() {
+_hideTimer?.cancel();
+_hideTimer = Timer(Duration(seconds: 3), () {
+if (mounted && _controller.value.isPlaying) {
+setState(() => _showControls = false);
+}
+});
+}
 
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  child: Column(
-                    children: [
+@override
+Widget build(BuildContext context) {
+return Scaffold(
+backgroundColor: Colors.black,
+body: GestureDetector(
+onTap: _onTapScreen,
+child: isLandscape ? _buildLandscapeLayout() : _buildPortraitLayout(),
+),
+);
+}
 
-                      if (isInitialized)
-                        VideoProgressIndicator(
-                          _controller,
-                          allowScrubbing: true,
-                          colors: VideoProgressColors(
-                            playedColor: Colors.white,
-                            bufferedColor: Colors.white38,
-                            backgroundColor: Colors.white24,
-                          ),
-                        ),
+Widget _buildLandscapeLayout() {
+return Stack(
+children: [
 
-                      SizedBox(height: 10),
+Center(
+child: isInitialized
+? SizedBox.expand(
+child: FittedBox(
+fit: BoxFit.fill,
+child: SizedBox(
+width: _controller.value.size.width,
+height: _controller.value.size.height,
+child: VideoPlayer(_controller),
+),
+),
+)
+: CircularProgressIndicator(color: Colors.white),
+),
 
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              final pos = _controller.value.position;
-                              _controller.seekTo(pos - Duration(seconds: 10));
-                              _startHideTimer();
-                            },
-                            child: Icon(Icons.replay_10, color: Colors.white, size: 30),
-                          ),
-                          SizedBox(width: 28),
-                          GestureDetector(
-                            onTap: togglePlay,
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                              child: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.black, size: 28),
-                            ),
-                          ),
-                          SizedBox(width: 28),
-                          GestureDetector(
-                            onTap: () {
-                              final pos = _controller.value.position;
-                              _controller.seekTo(pos + Duration(seconds: 10));
-                              _startHideTimer();
-                            },
-                            child: Icon(Icons.forward_10, color: Colors.white, size: 30),
-                          ),
-                        ],
-                      ),
+AnimatedOpacity(
+opacity: _showControls ? 1.0 : 0.0,
+duration: Duration(milliseconds: 300),
+child: Container(
+decoration: BoxDecoration(
+gradient: LinearGradient(
+begin: Alignment.topCenter,
+end: Alignment.bottomCenter,
+colors: [
+Colors.black54,
+Colors.transparent,
+Colors.transparent,
+Colors.black54,
+],
+stops: [0.0, 0.3, 0.7, 1.0],
+),
+),
+child: Column(
+children: [
 
-                      SizedBox(height: 8),
+Padding(
+padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+child: Row(
+children: [
+GestureDetector(
+onTap: () => Navigator.pop(context),
+child: Container(
+width: 36,
+height: 36,
+decoration: BoxDecoration(
+color: Colors.white24,
+borderRadius: BorderRadius.circular(10),
+),
+child: Icon(Icons.arrow_back, color: Colors.white, size: 18),
+),
+),
+SizedBox(width: 12),
+Expanded(
+child: Text(
+widget.videoTitle,
+style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+overflow: TextOverflow.ellipsis,
+),
+),
+],
+),
+),
 
-                      if (isInitialized)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _formatDuration(_controller.value.position),
-                              style: TextStyle(color: Colors.white70, fontSize: 11),
-                            ),
-                            Text(
-                              _formatDuration(_controller.value.duration),
-                              style: TextStyle(color: Colors.white70, fontSize: 11),
-                            ),
-                          ],
-                        ),
+Spacer(),
 
-                    ],
-                  ),
-                ),
+Padding(
+padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+child: Column(
+children: [
 
-              ],
-            ),
-          ),
-        ),
+if (isInitialized)
+VideoProgressIndicator(
+_controller,
+allowScrubbing: true,
+colors: VideoProgressColors(
+playedColor: Colors.white,
+bufferedColor: Colors.white38,
+backgroundColor: Colors.white24,
+),
+),
 
-      ],
-    );
-  }
+SizedBox(height: 10),
+
+Row(
+mainAxisAlignment: MainAxisAlignment.center,
+children: [
+GestureDetector(
+onTap: () {
+final pos = _controller.value.position;
+_controller.seekTo(pos - Duration(seconds: 10));
+_startHideTimer();
+},
+child: Icon(Icons.replay_10, color: Colors.white, size: 30),
+),
+SizedBox(width: 28),
+GestureDetector(
+onTap: togglePlay,
+child: Container(
+width: 52,
+height: 52,
+decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+child: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.black, size: 28),
+),
+),
+SizedBox(width: 28),
+GestureDetector(
+onTap: () {
+final pos = _controller.value.position;
+_controller.seekTo(pos + Duration(seconds: 10));
+_startHideTimer();
+},
+child: Icon(Icons.forward_10, color: Colors.white, size: 30),
+),
+],
+),
+
+SizedBox(height: 8),
+
+if (isInitialized)
+Row(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
+children: [
+Text(
+_formatDuration(_controller.value.position),
+style: TextStyle(color: Colors.white70, fontSize: 11),
+),
+Text(
+_formatDuration(_controller.value.duration),
+style: TextStyle(color: Colors.white70, fontSize: 11),
+),
+],
+),
+
+],
+),
+),
+
+],
+),
+),
+),
+
+],
+);
+}
 
   Widget _buildPortraitLayout() {
     return SafeArea(

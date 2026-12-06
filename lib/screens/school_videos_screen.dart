@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import 'video_player_screen.dart';
-import '../screen_time_service.dart';
 import 'school_lesson_screens.dart';
 
 // ── Colors used on this screen ──
@@ -34,7 +32,6 @@ List<dynamic> videos = [];
 bool isLoading = false;
 bool hasSearched = false;
 bool isInvalidCode = false;
-Timer? _timer;
 
 // The codes that were actually searched (the text fields can change after)
 String _searchedSchoolId = '';
@@ -51,20 +48,11 @@ final _idFormatter = FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_]'));
 @override
 void initState() {
 super.initState();
-_startTimer();
 _restoreSavedCodes();
-}
-
-void _startTimer() {
-_timer?.cancel();
-_timer = Timer.periodic(Duration(seconds: 1), (timer) async {
-await ScreenTimeService.addSeconds(1);
-});
 }
 
 @override
 void dispose() {
-_timer?.cancel();
 _schoolIdController.dispose();
 _standardIdController.dispose();
 super.dispose();
@@ -168,10 +156,13 @@ return _searchedStandardId;
 return _searchedStandardId.substring(i + 1);
 }
 
-// Used by the lesson list screen. The timer pauses while the video plays
-// (the player counts the time itself) and restarts when the child comes back.
+// Used by the lesson list screen. School lessons are study time: they are not
+// counted toward the daily play limit. The player measures the real watching
+// time and saves it, using the lesson id passed here.
 void _openVideo(dynamic video) {
-_timer?.cancel();
+final rawId = video['id'];
+final int? lessonId = rawId is int ? rawId : int.tryParse(rawId.toString());
+
 Navigator.push(
 context,
 MaterialPageRoute(
@@ -179,9 +170,10 @@ builder: (context) => VideoPlayerScreen(
 videoPath: video['url'],
 videoTitle: video['title'],
 isOnline: true,
+schoolVideoId: lessonId,
 ),
 ),
-).then((_) => _startTimer());
+);
 }
 
 // Subject card tapped -> Pre-learn / Post-learn screen
