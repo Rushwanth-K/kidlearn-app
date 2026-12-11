@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/study_service.dart';
 import 'login_screen.dart';
+import 'consent_screens.dart';
 import '../screen_time_service.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
@@ -35,6 +36,16 @@ if (confirm == true) {
 await ApiService.logout();
 Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => LoginScreen()), (route) => false);
 }
+}
+
+// Opens Privacy and consent, then refreshes the dashboard (the Study tab depends on it)
+Future<void> _openPrivacy() async {
+await Navigator.push(
+context,
+MaterialPageRoute(builder: (context) => const PrivacySettingsScreen()),
+);
+if (!mounted) return;
+loadDashboard();
 }
 
 List<dynamic> watchHistory = [];
@@ -254,6 +265,15 @@ GestureDetector(
 onTap: () => handleLogout(),
 child: Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
 child: Icon(Icons.logout, color: Color(0xFFE24B4A), size: 18)),
+),
+SizedBox(width: 8),
+Tooltip(
+message: 'Privacy and consent',
+child: GestureDetector(
+onTap: _openPrivacy,
+child: Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
+child: Icon(Icons.shield_outlined, color: Colors.white70, size: 18)),
+),
 ),
 SizedBox(width: 12),
 Column(
@@ -748,9 +768,61 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
     );
   }
 
+  // ✅ STUDY TAB — shown as "tracking is off" until the parent switches it on
+  Widget _buildStudyOff() {
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(16),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: Color(0xFFEEEDFE), shape: BoxShape.circle),
+              child: Icon(Icons.shield_outlined, size: 32, color: Color(0xFF3C3489)),
+            ),
+            SizedBox(height: 14),
+            Text('Study tracking is off', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF26215C))),
+            SizedBox(height: 6),
+            Text(
+              'Turn it on to see how long your child spends on School Videos lessons.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF5A5878)),
+            ),
+            SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: _openPrivacy,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFFC93636),
+                foregroundColor: Colors.white,
+                minimumSize: Size(0, 52),
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              child: Text('Open privacy settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ✅ NEW — STUDY TAB (time spent on School Videos lessons)
   Widget _buildStudyTab() {
     final study = _study;
+
+    // The server reports tracking_enabled: false until the parent turns it on
+    if (study != null && study['tracking_enabled'] == false) {
+      return _buildStudyOff();
+    }
+
     final int todaySeconds = study == null ? 0 : _asInt(study['today_seconds']);
     final int weekSeconds = study == null ? 0 : _asInt(study['week_seconds']);
     final List<dynamic> subjects = study == null ? [] : (study['by_subject'] as List<dynamic>? ?? []);

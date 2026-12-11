@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import 'video_player_screen.dart';
 import 'school_lesson_screens.dart';
+import '../services/consent_service.dart';
+import 'consent_screens.dart';
 
 // ── Colors used on this screen ──
 const Color _schoolBlue = Color(0xFF185FA5);
@@ -45,11 +47,34 @@ static const String _prefClassId = 'saved_class_id';
 // used for School ID and Class ID (e.g. R_SCHOOL, SS1998_LKG_B)
 final _idFormatter = FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_]'));
 
-@override
-void initState() {
-super.initState();
-_restoreSavedCodes();
-}
+  @override
+  void initState() {
+    super.initState();
+    _startWithConsent();
+  }
+
+// Parents must agree to the privacy notice before using School Videos.
+// If the check cannot be made (no internet), lessons still open: the server
+// keeps study tracking off until the parent has agreed.
+  Future<void> _startWithConsent() async {
+    final status = await ConsentService.getStatus();
+    if (!mounted) return;
+
+    if (status != null && status.needsConsent) {
+      final agreed = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (context) => const ConsentScreen()),
+      );
+      if (!mounted) return;
+      if (agreed != true) {
+        // The parent backed out without agreeing: leave School Videos
+        Navigator.pop(context);
+        return;
+      }
+    }
+
+    _restoreSavedCodes();
+  }
 
 @override
 void dispose() {

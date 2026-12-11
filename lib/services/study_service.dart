@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'api_service.dart';
+import 'consent_service.dart';
 
 // Study time for the School Videos section. This is kept separate from the
 // daily play limit (ScreenTimeService), and it is never locked.
+// It is recorded only when the parent has switched study tracking on.
 class StudyService {
 
   // Saves one watch of a school lesson. Fire-and-forget: a failure here must
@@ -17,6 +19,13 @@ class StudyService {
       debugPrint('STUDY: nothing to save (0 seconds watched)');
       return;
     }
+
+    // Tracking is off unless the parent turned it on: send nothing at all
+    if (!await ConsentService.cachedStudyTracking()) {
+      debugPrint('STUDY: tracking is off, nothing sent');
+      return;
+    }
+
     try {
       final token = await ApiService.getToken();
       final childId = await ApiService.getChildId();
