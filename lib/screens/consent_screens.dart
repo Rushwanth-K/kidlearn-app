@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/consent_service.dart';
+import 'child_data_section.dart';
 
 // ── Colors used on these screens ──
 const Color _purple = Color(0xFF3C3489);
@@ -10,10 +11,9 @@ const Color _pageBg = Color(0xFFF6F4FF);
 const Color _green = Color(0xFF0F7A5A);
 const Color _red = Color(0xFFC93636); // darker red so white text stays readable
 const Color _glass = Color(0x33FFFFFF); // white at 20%
-const Color _chip = Color(0xFFEEEDFE);
 
 // TODO: replace with the address parents should write to
-const String kSupportContact = 'rushwanth93@gmail.com';
+const String kSupportContact = '[YOUR SUPPORT EMAIL]';
 
 // The privacy notice (version 1.0). Keep every line true to what the app really does,
 // and raise ConsentService.noticeVersion (here and on the server) whenever it changes.
@@ -560,22 +560,8 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
         ),
         const SizedBox(height: 12),
 
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text("Delete my child's data", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _muted)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: _chip, borderRadius: BorderRadius.circular(999)),
-                child: const Text('Coming soon', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _muted)),
-              ),
-            ],
-          ),
-        ),
+        // Delete a child's activity history, and the link to the full privacy policy
+        const ChildDataSection(),
         const SizedBox(height: 12),
         const _ContactLine(),
       ],
