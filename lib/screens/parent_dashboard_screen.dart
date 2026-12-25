@@ -20,21 +20,21 @@ bool? confirm = await showDialog<bool>(
 context: context,
 builder: (context) => AlertDialog(
 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-title: Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-content: Text('Are you sure you want to logout?', style: TextStyle(fontSize: 13, color: Colors.grey)),
+title: const Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+content: const Text('Are you sure you want to logout?', style: TextStyle(fontSize: 13, color: Colors.grey)),
 actions: [
-TextButton(onPressed: () => Navigator.pop(context, false), child: Text('Cancel', style: TextStyle(color: Colors.grey))),
+TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
 ElevatedButton(
 onPressed: () => Navigator.pop(context, true),
-style: ElevatedButton.styleFrom(backgroundColor: Color(0xFFE24B4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-child: Text('Logout', style: TextStyle(color: Colors.white)),
+style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE24B4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+child: const Text('Logout', style: TextStyle(color: Colors.white)),
 ),
 ],
 ),
 );
 if (confirm == true) {
 await ApiService.logout();
-Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => LoginScreen()), (route) => false);
+Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const LoginScreen()), (route) => false);
 }
 }
 
@@ -62,19 +62,19 @@ Map<String, dynamic>? _study;
 int _selectedTab = 0; // 0=History, 1=Categories, 2=Weekly, 3=Study
 
 final Map<String, Color> categoryColors = {
-'Education':  Color(0xFF185FA5),
-'Creativity': Color(0xFF993556),
-'Nature':     Color(0xFF3B6D11),
-'Stories':    Color(0xFF854F0B),
-'Music':      Color(0xFF993C1D),
+'Education':  const Color(0xFF185FA5),
+'Creativity': const Color(0xFF993556),
+'Nature':     const Color(0xFF3B6D11),
+'Stories':    const Color(0xFF854F0B),
+'Music':      const Color(0xFF993C1D),
 };
 
 final Map<String, Color> categoryBgColors = {
-'Education':  Color(0xFFE6F1FB),
-'Creativity': Color(0xFFF9E8EF),
-'Nature':     Color(0xFFEAF3DE),
-'Stories':    Color(0xFFFAEEDA),
-'Music':      Color(0xFFFAECE7),
+'Education':  const Color(0xFFE6F1FB),
+'Creativity': const Color(0xFFF9E8EF),
+'Nature':     const Color(0xFFEAF3DE),
+'Stories':    const Color(0xFFFAEEDA),
+'Music':      const Color(0xFFFAECE7),
 };
 
 final Map<String, String> categoryIcons = {
@@ -229,7 +229,7 @@ while (true) {
 final key = '${current.year}-${current.month}-${current.day}';
 if (watchedDates.contains(key)) {
 streak++;
-current = current.subtract(Duration(days: 1));
+current = current.subtract(const Duration(days: 1));
 } else {
 break;
 }
@@ -243,58 +243,58 @@ double progress = limitSeconds > 0 ? totalSeconds / limitSeconds : 0;
 if (progress > 1) progress = 1;
 
 return Scaffold(
-backgroundColor: Color(0xFF3C3489),
+backgroundColor: const Color(0xFF3C3489),
 body: SafeArea(
 child: Column(
 children: [
 
 // ── HEADER ──
 Padding(
-padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
 child: Column(
 children: [
 Row(
 children: [
 GestureDetector(
 onTap: () => Navigator.pop(context),
-child: Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
-child: Icon(Icons.arrow_back, color: Colors.white70, size: 18)),
+child: Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
+child: const Icon(Icons.arrow_back, color: Colors.white70, size: 18)),
 ),
-SizedBox(width: 8),
+const SizedBox(width: 8),
 GestureDetector(
 onTap: () => handleLogout(),
-child: Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
-child: Icon(Icons.logout, color: Color(0xFFE24B4A), size: 18)),
+child: Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
+child: const Icon(Icons.logout, color: Color(0xFFE24B4A), size: 18)),
 ),
-SizedBox(width: 8),
+const SizedBox(width: 8),
 Tooltip(
 message: 'Privacy and consent',
 child: GestureDetector(
 onTap: _openPrivacy,
-child: Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
-child: Icon(Icons.shield_outlined, color: Colors.white70, size: 18)),
+child: Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFF26215C), borderRadius: BorderRadius.circular(10)),
+child: const Icon(Icons.shield_outlined, color: Colors.white70, size: 18)),
 ),
 ),
-SizedBox(width: 12),
-Column(
+const SizedBox(width: 12),
+const Column(
 crossAxisAlignment: CrossAxisAlignment.start,
 children: [
 Text('Parent Dashboard', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
 Text('Monitor your child\'s activity', style: TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
 ],
 ),
-Spacer(),
-Container(width: 38, height: 38, decoration: BoxDecoration(color: Color(0xFFE24B4A), borderRadius: BorderRadius.circular(10)),
-child: Center(child: Text('🦁', style: TextStyle(fontSize: 20)))),
+const Spacer(),
+Container(width: 38, height: 38, decoration: BoxDecoration(color: const Color(0xFFE24B4A), borderRadius: BorderRadius.circular(10)),
+child: const Center(child: Text('🦁', style: TextStyle(fontSize: 20)))),
 ],
 ),
 
-SizedBox(height: 16),
+const SizedBox(height: 16),
 
 // Screen time card
 Container(
-padding: EdgeInsets.all(14),
-decoration: BoxDecoration(color: Color(0xFF26215C), borderRadius: BorderRadius.circular(14)),
+padding: const EdgeInsets.all(14),
+decoration: BoxDecoration(color: const Color(0xFF26215C), borderRadius: BorderRadius.circular(14)),
 child: Column(
 children: [
 Row(
@@ -303,9 +303,9 @@ children: [
 Column(
 crossAxisAlignment: CrossAxisAlignment.start,
 children: [
-Text("Today's Screen Time", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white)),
+const Text("Today's Screen Time", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white)),
 Text(_childAge > 0 ? '$_childName · Age $_childAge' : _childName,
-style: TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
+style: const TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
 ],
 ),
 Column(
@@ -313,36 +313,36 @@ crossAxisAlignment: CrossAxisAlignment.end,
 children: [
 RichText(
 text: TextSpan(children: [
-TextSpan(text: '${totalSeconds ~/ 60}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
-TextSpan(text: ' min', style: TextStyle(fontSize: 11, color: Color(0xFFAFA9EC))),
+TextSpan(text: '${totalSeconds ~/ 60}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+const TextSpan(text: ' min', style: TextStyle(fontSize: 11, color: Color(0xFFAFA9EC))),
 ]),
 ),
-Text('of ${limitSeconds ~/ 60} min limit', style: TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
+Text('of ${limitSeconds ~/ 60} min limit', style: const TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
 ],
 ),
 ],
 ),
-SizedBox(height: 10),
+const SizedBox(height: 10),
 ClipRRect(
 borderRadius: BorderRadius.circular(4),
 child: LinearProgressIndicator(
 value: progress,
-backgroundColor: Color(0xFF3C3489),
-valueColor: AlwaysStoppedAnimation<Color>(progress > 0.8 ? Colors.red : Color(0xFFE24B4A)),
+backgroundColor: const Color(0xFF3C3489),
+valueColor: AlwaysStoppedAnimation<Color>(progress > 0.8 ? Colors.red : const Color(0xFFE24B4A)),
 minHeight: 8,
 ),
 ),
-SizedBox(height: 8),
+const SizedBox(height: 8),
 Row(
 mainAxisAlignment: MainAxisAlignment.spaceBetween,
 children: [
-Text('${(limitSeconds - totalSeconds) ~/ 60} min remaining', style: TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
+Text('${(limitSeconds - totalSeconds) ~/ 60} min remaining', style: const TextStyle(fontSize: 10, color: Color(0xFFAFA9EC))),
 GestureDetector(
 onTap: showLimitDialog,
 child: Container(
-padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-decoration: BoxDecoration(color: Color(0xFFE24B4A), borderRadius: BorderRadius.circular(20)),
-child: Text('Set limit', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w500)),
+padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+decoration: BoxDecoration(color: const Color(0xFFE24B4A), borderRadius: BorderRadius.circular(20)),
+child: const Text('Set limit', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w500)),
 ),
 ),
 ],
@@ -354,12 +354,12 @@ child: Text('Set limit', style: TextStyle(fontSize: 10, color: Colors.white, fon
 ),
 ),
 
-SizedBox(height: 16),
+const SizedBox(height: 16),
 
 // ── WHITE SECTION ──
 Expanded(
 child: Container(
-decoration: BoxDecoration(
+decoration: const BoxDecoration(
 color: Color(0xFFF8F7FF),
 borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
 ),
@@ -368,55 +368,55 @@ children: [
 
 // ✅ Stats cards row
 Padding(
-padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
 child: Row(
 children: [
 Expanded(child: Container(
-padding: EdgeInsets.all(12),
-decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFEEEDFE), width: 0.5)),
+padding: const EdgeInsets.all(12),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5)),
 child: Column(children: [
-Text('$todayVideos', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-Text('Today', style: TextStyle(fontSize: 9, color: Colors.grey)),
+Text('$todayVideos', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+const Text('Today', style: TextStyle(fontSize: 9, color: Colors.grey)),
 ]),
 )),
-SizedBox(width: 8),
+const SizedBox(width: 8),
 Expanded(child: Container(
-padding: EdgeInsets.all(12),
-decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFEEEDFE), width: 0.5)),
+padding: const EdgeInsets.all(12),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5)),
 child: Column(children: [
-Text('${watchHistory.length}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
-Text('Total', style: TextStyle(fontSize: 9, color: Colors.grey)),
+Text('${watchHistory.length}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+const Text('Total', style: TextStyle(fontSize: 9, color: Colors.grey)),
 ]),
 )),
-SizedBox(width: 8),
+const SizedBox(width: 8),
 // ✅ NEW — Watch streak card
 Expanded(child: Container(
-padding: EdgeInsets.all(12),
-decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFEEEDFE), width: 0.5)),
+padding: const EdgeInsets.all(12),
+decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5)),
 child: Column(children: [
 Row(
 mainAxisAlignment: MainAxisAlignment.center,
 children: [
-Text('🔥', style: TextStyle(fontSize: 16)),
-SizedBox(width: 2),
-Text('$watchStreak', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+const Text('🔥', style: TextStyle(fontSize: 16)),
+const SizedBox(width: 2),
+Text('$watchStreak', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
 ],
 ),
-Text('Day streak', style: TextStyle(fontSize: 9, color: Colors.grey)),
+const Text('Day streak', style: TextStyle(fontSize: 9, color: Colors.grey)),
 ]),
 )),
 ],
 ),
 ),
 
-SizedBox(height: 14),
+const SizedBox(height: 14),
 
 // ✅ NEW — Tab switcher
 Padding(
-padding: EdgeInsets.symmetric(horizontal: 16),
+padding: const EdgeInsets.symmetric(horizontal: 16),
 child: Container(
-decoration: BoxDecoration(color: Color(0xFFEEEDFE), borderRadius: BorderRadius.circular(12)),
-padding: EdgeInsets.all(4),
+decoration: BoxDecoration(color: const Color(0xFFEEEDFE), borderRadius: BorderRadius.circular(12)),
+padding: const EdgeInsets.all(4),
 child: Row(
 children: [
 _buildTab('History', 0),
@@ -428,12 +428,12 @@ _buildTab('Study', 3),
 ),
 ),
 
-SizedBox(height: 10),
+const SizedBox(height: 10),
 
 // ✅ Tab content
 Expanded(
 child: isLoading
-? Center(child: CircularProgressIndicator(color: Color(0xFFE24B4A)))
+? const Center(child: CircularProgressIndicator(color: Color(0xFFE24B4A)))
 : _selectedTab == 0
 ? _buildHistoryTab()
 : _selectedTab == 1
@@ -460,9 +460,9 @@ return Expanded(
 child: GestureDetector(
 onTap: () => setState(() => _selectedTab = index),
 child: Container(
-padding: EdgeInsets.symmetric(vertical: 7),
+padding: const EdgeInsets.symmetric(vertical: 7),
 decoration: BoxDecoration(
-color: isSelected ? Color(0xFFE24B4A) : Colors.transparent,
+color: isSelected ? const Color(0xFFE24B4A) : Colors.transparent,
 borderRadius: BorderRadius.circular(9),
 ),
 child: Text(
@@ -471,7 +471,7 @@ textAlign: TextAlign.center,
 style: TextStyle(
 fontSize: 11,
 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-color: isSelected ? Colors.white : Color(0xFF3C3489),
+color: isSelected ? Colors.white : const Color(0xFF3C3489),
 ),
 ),
 ),
@@ -483,28 +483,28 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
   Widget _buildHistoryTab() {
     if (watchHistory.isEmpty) {
       return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('📺', style: TextStyle(fontSize: 50)),
-        SizedBox(height: 12),
-        Text('No watch history yet', style: TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500)),
-        SizedBox(height: 6),
+        const Text('📺', style: TextStyle(fontSize: 50)),
+        const SizedBox(height: 12),
+        const Text('No watch history yet', style: TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 6),
         Text('Videos your child watches will appear here', style: TextStyle(color: Colors.grey.shade400, fontSize: 12), textAlign: TextAlign.center),
       ]);
     }
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: watchHistory.length,
       itemBuilder: (context, index) {
         final item = watchHistory[index];
         final category = item['category'] ?? 'Education';
-        final color = categoryColors[category] ?? Color(0xFF3C3489);
-        final bg = categoryBgColors[category] ?? Color(0xFFEEEDFE);
+        final color = categoryColors[category] ?? const Color(0xFF3C3489);
+        final bg = categoryBgColors[category] ?? const Color(0xFFEEEDFE);
         final icon = categoryIcons[category] ?? '🎬';
         final thumbnailUrl = getThumbnailUrl(item['url']);
 
         return Container(
-          margin: EdgeInsets.only(bottom: 8),
-          padding: EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Color(0xFFEEEDFE), width: 0.5)),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5)),
           child: Row(
             children: [
               ClipRRect(
@@ -514,46 +514,46 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                   errorBuilder: (context, error, stackTrace) => Container(
                     width: 60, height: 44,
                     decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-                    child: Center(child: Text(icon, style: TextStyle(fontSize: 20))),
+                    child: Center(child: Text(icon, style: const TextStyle(fontSize: 20))),
                   ),
                   loadingBuilder: (context, child, loadingProgress) {
                     if (loadingProgress == null) return child;
                     return Container(
                       width: 60, height: 44,
-                      decoration: BoxDecoration(color: Color(0xFFEEEDFE), borderRadius: BorderRadius.circular(10)),
-                      child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3C3489)))),
+                      decoration: BoxDecoration(color: const Color(0xFFEEEDFE), borderRadius: BorderRadius.circular(10)),
+                      child: const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3C3489)))),
                     );
                   },
                 )
                     : Container(
                   width: 60, height: 44,
                   decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-                  child: Center(child: Text(icon, style: TextStyle(fontSize: 20))),
+                  child: Center(child: Text(icon, style: const TextStyle(fontSize: 20))),
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(item['title'] ?? 'Unknown Video', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF26215C)), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    SizedBox(height: 4),
+                    Text(item['title'] ?? 'Unknown Video', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF26215C)), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 4),
                     Row(children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
                         child: Text(category, style: TextStyle(fontSize: 9, color: color, fontWeight: FontWeight.w500)),
                       ),
-                      SizedBox(width: 6),
-                      Text(formatDate(item['watched_at'] ?? ''), style: TextStyle(fontSize: 10, color: Colors.grey)),
+                      const SizedBox(width: 6),
+                      Text(formatDate(item['watched_at'] ?? ''), style: const TextStyle(fontSize: 10, color: Colors.grey)),
                     ]),
                   ],
                 ),
               ),
               Container(
-                padding: EdgeInsets.all(6),
-                decoration: BoxDecoration(color: Color(0xFFEAF3DE), borderRadius: BorderRadius.circular(8)),
-                child: Icon(Icons.shield, color: Color(0xFF3B6D11), size: 14),
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: const Color(0xFFEAF3DE), borderRadius: BorderRadius.circular(8)),
+                child: const Icon(Icons.shield, color: Color(0xFF3B6D11), size: 14),
               ),
             ],
           ),
@@ -566,7 +566,7 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
   Widget _buildCategoriesTab() {
     final counts = categoryCounts;
     if (counts.isEmpty) {
-      return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      return const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('📊', style: TextStyle(fontSize: 50)),
         SizedBox(height: 12),
         Text('No data yet', style: TextStyle(color: Colors.grey, fontSize: 14)),
@@ -576,30 +576,30 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
     final total = counts.values.fold(0, (a, b) => a + b);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Content breakdown', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-          SizedBox(height: 4),
-          Text('Based on ${watchHistory.length} videos watched', style: TextStyle(fontSize: 11, color: Colors.grey)),
-          SizedBox(height: 16),
+          const Text('Content breakdown', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+          const SizedBox(height: 4),
+          Text('Based on ${watchHistory.length} videos watched', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          const SizedBox(height: 16),
 
           ...counts.entries.map((entry) {
             final cat = entry.key;
             final count = entry.value;
             final percent = total > 0 ? count / total : 0.0;
-            final color = categoryColors[cat] ?? Color(0xFF3C3489);
-            final bg = categoryBgColors[cat] ?? Color(0xFFEEEDFE);
+            final color = categoryColors[cat] ?? const Color(0xFF3C3489);
+            final bg = categoryBgColors[cat] ?? const Color(0xFFEEEDFE);
             final icon = categoryIcons[cat] ?? '🎬';
 
             return Container(
-              margin: EdgeInsets.only(bottom: 12),
-              padding: EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+                border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
               ),
               child: Column(
                 children: [
@@ -608,15 +608,15 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                       Container(
                         width: 36, height: 36,
                         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-                        child: Center(child: Text(icon, style: TextStyle(fontSize: 18))),
+                        child: Center(child: Text(icon, style: const TextStyle(fontSize: 18))),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(cat, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
-                            Text('$count video${count != 1 ? 's' : ''}', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                            Text(cat, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
+                            Text('$count video${count != 1 ? 's' : ''}', style: const TextStyle(fontSize: 10, color: Colors.grey)),
                           ],
                         ),
                       ),
@@ -624,7 +624,7 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
                     ],
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
@@ -651,22 +651,22 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
     final today = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][DateTime.now().weekday - 1];
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('This week\'s activity', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-          SizedBox(height: 4),
-          Text('Videos watched per day', style: TextStyle(fontSize: 11, color: Colors.grey)),
-          SizedBox(height: 20),
+          const Text('This week\'s activity', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+          const SizedBox(height: 4),
+          const Text('Videos watched per day', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          const SizedBox(height: 20),
 
           // ✅ Bar chart
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+              border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
             ),
             child: Column(
               children: [
@@ -684,17 +684,17 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           if (count > 0)
-                            Text('$count', style: TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w500)),
-                          SizedBox(height: 4),
+                            Text('$count', style: const TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w500)),
+                          const SizedBox(height: 4),
                           Container(
                             width: 28,
                             height: barHeight > 0 ? barHeight : 6,
                             decoration: BoxDecoration(
                               color: isToday
-                                  ? Color(0xFFE24B4A)
+                                  ? const Color(0xFFE24B4A)
                                   : count > 0
-                                  ? Color(0xFF3C3489)
-                                  : Color(0xFFEEEDFE),
+                                  ? const Color(0xFF3C3489)
+                                  : const Color(0xFFEEEDFE),
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
@@ -703,7 +703,7 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                     }).toList(),
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: days.map((day) {
@@ -715,7 +715,7 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 9,
-                          color: isToday ? Color(0xFFE24B4A) : Colors.grey,
+                          color: isToday ? const Color(0xFFE24B4A) : Colors.grey,
                           fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
@@ -726,38 +726,38 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
             ),
           ),
 
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           // ✅ Weekly summary
           Container(
-            padding: EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+              border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Column(children: [
                   Text('${data.values.fold(0, (a, b) => a + b)}',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-                  Text('This week', style: TextStyle(fontSize: 9, color: Colors.grey)),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+                  const Text('This week', style: TextStyle(fontSize: 9, color: Colors.grey)),
                 ]),
-                Container(width: 1, height: 40, color: Color(0xFFEEEDFE)),
+                Container(width: 1, height: 40, color: const Color(0xFFEEEDFE)),
                 Column(children: [
                   Text('${data.values.where((v) => v > 0).length}',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
-                  Text('Active days', style: TextStyle(fontSize: 9, color: Colors.grey)),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+                  const Text('Active days', style: TextStyle(fontSize: 9, color: Colors.grey)),
                 ]),
-                Container(width: 1, height: 40, color: Color(0xFFEEEDFE)),
+                Container(width: 1, height: 40, color: const Color(0xFFEEEDFE)),
                 Column(children: [
                   Row(children: [
-                    Text('🔥', style: TextStyle(fontSize: 16)),
+                    const Text('🔥', style: TextStyle(fontSize: 16)),
                     Text('$watchStreak',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
                   ]),
-                  Text('Day streak', style: TextStyle(fontSize: 9, color: Colors.grey)),
+                  const Text('Day streak', style: TextStyle(fontSize: 9, color: Colors.grey)),
                 ]),
               ],
             ),
@@ -771,42 +771,42 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
   // ✅ STUDY TAB — shown as "tracking is off" until the parent switches it on
   Widget _buildStudyOff() {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+          border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
         ),
         child: Column(
           children: [
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: Color(0xFFEEEDFE), shape: BoxShape.circle),
-              child: Icon(Icons.shield_outlined, size: 32, color: Color(0xFF3C3489)),
+              decoration: const BoxDecoration(color: Color(0xFFEEEDFE), shape: BoxShape.circle),
+              child: const Icon(Icons.shield_outlined, size: 32, color: Color(0xFF3C3489)),
             ),
-            SizedBox(height: 14),
-            Text('Study tracking is off', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF26215C))),
-            SizedBox(height: 6),
-            Text(
+            const SizedBox(height: 14),
+            const Text('Study tracking is off', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF26215C))),
+            const SizedBox(height: 6),
+            const Text(
               'Turn it on to see how long your child spends on School Videos lessons.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF5A5878)),
             ),
-            SizedBox(height: 18),
+            const SizedBox(height: 18),
             ElevatedButton(
               onPressed: _openPrivacy,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFFC93636),
+                backgroundColor: const Color(0xFFC93636),
                 foregroundColor: Colors.white,
-                minimumSize: Size(0, 52),
-                padding: EdgeInsets.symmetric(horizontal: 24),
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: Text('Open privacy settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: const Text('Open privacy settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -830,12 +830,12 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
 
     if (weekSeconds == 0 && recent.isEmpty) {
       return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('🎓', style: TextStyle(fontSize: 50)),
-        SizedBox(height: 12),
-        Text('No study time yet', style: TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500)),
-        SizedBox(height: 6),
+        const Text('🎓', style: TextStyle(fontSize: 50)),
+        const SizedBox(height: 12),
+        const Text('No study time yet', style: TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 6),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Text(
             'Lessons your child watches in School Videos will appear here',
             style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
@@ -846,30 +846,30 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          Text('Study time', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-          SizedBox(height: 4),
-          Text('From School Videos. Not part of the daily play limit.', style: TextStyle(fontSize: 11, color: Colors.grey)),
-          SizedBox(height: 14),
+          const Text('Study time', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+          const SizedBox(height: 4),
+          const Text('From School Videos. Not part of the daily play limit.', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          const SizedBox(height: 14),
 
           // Today + this week
           Row(
             children: [
-              Expanded(child: _studyStatCard(_formatStudy(todaySeconds), 'Today', Color(0xFF185FA5))),
-              SizedBox(width: 10),
-              Expanded(child: _studyStatCard(_formatStudy(weekSeconds), 'Last 7 days', Color(0xFF0F7A5A))),
+              Expanded(child: _studyStatCard(_formatStudy(todaySeconds), 'Today', const Color(0xFF185FA5))),
+              const SizedBox(width: 10),
+              Expanded(child: _studyStatCard(_formatStudy(weekSeconds), 'Last 7 days', const Color(0xFF0F7A5A))),
             ],
           ),
 
           // Time per subject
           if (subjects.isNotEmpty) ...[
-            SizedBox(height: 20),
-            Text('By subject (last 7 days)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-            SizedBox(height: 10),
+            const SizedBox(height: 20),
+            const Text('By subject (last 7 days)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+            const SizedBox(height: 10),
             ...subjects.map((s) {
               final name = (s['subject'] ?? 'Other').toString();
               final secs = _asInt(s['seconds']);
@@ -877,12 +877,12 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
               final percent = weekSeconds > 0 ? (secs / weekSeconds).clamp(0.0, 1.0) : 0.0;
 
               return Container(
-                margin: EdgeInsets.only(bottom: 10),
-                padding: EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+                  border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
                 ),
                 child: Column(
                   children: [
@@ -892,21 +892,21 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(name, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
-                              Text('$lessons lesson${lessons != 1 ? 's' : ''}', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              Text(name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
+                              Text('$lessons lesson${lessons != 1 ? 's' : ''}', style: const TextStyle(fontSize: 10, color: Colors.grey)),
                             ],
                           ),
                         ),
-                        Text(_formatStudy(secs), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
+                        Text(_formatStudy(secs), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
                       ],
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: percent,
-                        backgroundColor: Color(0xFFE6F1FB),
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF185FA5)),
+                        backgroundColor: const Color(0xFFE6F1FB),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF185FA5)),
                         minHeight: 6,
                       ),
                     ),
@@ -918,9 +918,9 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
 
           // Recent lessons
           if (recent.isNotEmpty) ...[
-            SizedBox(height: 10),
-            Text('Recent lessons', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
+            const Text('Recent lessons', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+            const SizedBox(height: 10),
             ...recent.map((r) {
               final title = (r['title'] ?? 'Lesson').toString();
               final subject = (r['subject'] ?? '').toString();
@@ -928,12 +928,12 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
               final secs = _asInt(r['duration_watched']);
 
               return Container(
-                margin: EdgeInsets.only(bottom: 8),
-                padding: EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+                  border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
                 ),
                 child: Row(
                   children: [
@@ -942,14 +942,14 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
-                          SizedBox(height: 4),
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF26215C))),
+                          const SizedBox(height: 4),
                           Row(
                             children: [
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: isPost ? Color(0xFFE1F5EE) : Color(0xFFE6F1FB),
+                                  color: isPost ? const Color(0xFFE1F5EE) : const Color(0xFFE6F1FB),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -957,11 +957,11 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                                   style: TextStyle(
                                     fontSize: 9,
                                     fontWeight: FontWeight.w600,
-                                    color: isPost ? Color(0xFF0F7A5A) : Color(0xFF185FA5),
+                                    color: isPost ? const Color(0xFF0F7A5A) : const Color(0xFF185FA5),
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   subject.isEmpty
@@ -969,7 +969,7 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                                       : '$subject · ${formatDate(r['watched_at'] ?? '')}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 10, color: Colors.grey),
+                                  style: const TextStyle(fontSize: 10, color: Colors.grey),
                                 ),
                               ),
                             ],
@@ -977,8 +977,8 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
                         ],
                       ),
                     ),
-                    SizedBox(width: 8),
-                    Text(_formatStudy(secs), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
+                    const SizedBox(width: 8),
+                    Text(_formatStudy(secs), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF185FA5))),
                   ],
                 ),
               );
@@ -992,17 +992,17 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
 
   Widget _studyStatCard(String value, String label, Color color) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xFFEEEDFE), width: 0.5),
+        border: Border.all(color: const Color(0xFFEEEDFE), width: 0.5),
       ),
       child: Column(
         children: [
           Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
-          SizedBox(height: 2),
-          Text(label, style: TextStyle(fontSize: 10, color: Colors.grey)),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
         ],
       ),
     );
@@ -1014,25 +1014,25 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Set Daily Limit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+        title: const Text('Set Daily Limit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
         content: StatefulBuilder(
           builder: (context, setDialogState) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$selectedMinutes minutes', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
+                Text('$selectedMinutes minutes', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFE24B4A))),
                 Slider(
                   value: selectedMinutes.toDouble(), min: 15, max: 120, divisions: 21,
-                  activeColor: Color(0xFFE24B4A), inactiveColor: Color(0xFFEEEDFE),
+                  activeColor: const Color(0xFFE24B4A), inactiveColor: const Color(0xFFEEEDFE),
                   onChanged: (value) => setDialogState(() => selectedMinutes = value.toInt()),
                 ),
-                Text('Min: 15 min  ·  Max: 120 min', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                const Text('Min: 15 min  ·  Max: 120 min', style: TextStyle(fontSize: 11, color: Colors.grey)),
               ],
             );
           },
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: Colors.grey))),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: Colors.grey))),
           ElevatedButton(
             onPressed: () async {
               final newLimit = selectedMinutes * 60;
@@ -1040,8 +1040,8 @@ color: isSelected ? Colors.white : Color(0xFF3C3489),
               await ScreenTimeService.setLimit(newLimit);
               Navigator.pop(context);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Color(0xFFE24B4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-            child: Text('Save', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE24B4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+            child: const Text('Save', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

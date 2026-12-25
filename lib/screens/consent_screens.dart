@@ -282,10 +282,10 @@ class _ConsentScreenState extends State<ConsentScreen> {
                               onChanged: (v) => setState(() => _agreed = v ?? false),
                             ),
                             const SizedBox(width: 4),
-                            Expanded(
+                            const Expanded(
                               child: Text(
                                 'I have read this notice and agree (version ${ConsentService.noticeVersion})',
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _ink),
                               ),
                             ),
                           ],
@@ -412,17 +412,17 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
       builder: (sheetContext) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
             20, 20, 20, MediaQuery.of(sheetContext).padding.bottom + 20),
-        child: Column(
+        child: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               'Privacy notice (version ${ConsentService.noticeVersion})',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
             ),
-            const SizedBox(height: 12),
-            const _NoticeCard(),
-            const SizedBox(height: 12),
-            const _ContactLine(),
+            SizedBox(height: 12),
+            _NoticeCard(),
+            SizedBox(height: 12),
+            _ContactLine(),
           ],
         ),
       ),

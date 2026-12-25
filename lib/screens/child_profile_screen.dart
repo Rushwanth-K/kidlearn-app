@@ -75,18 +75,18 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF7F77DD),
+      backgroundColor: const Color(0xFF7F77DD),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
 
               // Header
-              Center(
+              const Center(
                 child: Column(
                   children: [
                     Text(
@@ -108,11 +108,11 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                 ),
               ),
 
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
 
               // White card
               Container(
-                padding: EdgeInsets.all(20),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
@@ -122,7 +122,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                   children: [
 
                     // Avatar picker
-                    Text(
+                    const Text(
                       'Pick an avatar',
                       style: TextStyle(
                         fontSize: 13,
@@ -130,7 +130,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         color: Color(0xFF3C3489),
                       ),
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: List.generate(avatars.length, (index) {
@@ -142,17 +142,17 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                             height: 48,
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? Color(0xFF7F77DD)
-                                  : Color(0xFFF5F5F5),
+                                  ? const Color(0xFF7F77DD)
+                                  : const Color(0xFFF5F5F5),
                               borderRadius: BorderRadius.circular(12),
                               border: isSelected
-                                  ? Border.all(color: Color(0xFF3C3489), width: 2)
+                                  ? Border.all(color: const Color(0xFF3C3489), width: 2)
                                   : null,
                             ),
                             child: Center(
                               child: Text(
                                 avatars[index],
-                                style: TextStyle(fontSize: 24),
+                                style: const TextStyle(fontSize: 24),
                               ),
                             ),
                           ),
@@ -160,10 +160,10 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       }),
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
                     // Child name
-                    Text(
+                    const Text(
                       'Child Name',
                       style: TextStyle(
                         fontSize: 12,
@@ -171,7 +171,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         color: Color(0xFF3C3489),
                       ),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     TextField(
                       controller: nameController,
                       decoration: InputDecoration(
@@ -180,43 +180,43 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                           color: Colors.grey.shade400,
                           fontSize: 13,
                         ),
-                        prefixIcon: Icon(
+                        prefixIcon: const Icon(
                           Icons.child_care,
                           color: Color(0xFF7F77DD),
                           size: 20,
                         ),
                         filled: true,
-                        fillColor: Color(0xFFF5F5F5),
+                        fillColor: const Color(0xFFF5F5F5),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 14,
                         ),
                       ),
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
                     // Age picker
                     Text(
                       'Age — $selectedAge years old',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: Color(0xFF3C3489),
                       ),
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        activeTrackColor: Color(0xFF7F77DD),
-                        inactiveTrackColor: Color(0xFFEEEDFE),
-                        thumbColor: Color(0xFF7F77DD),
-                        overlayColor: Color(0x297F77DD),
-                        valueIndicatorColor: Color(0xFF7F77DD),
+                        activeTrackColor: const Color(0xFF7F77DD),
+                        inactiveTrackColor: const Color(0xFFEEEDFE),
+                        thumbColor: const Color(0xFF7F77DD),
+                        overlayColor: const Color(0x297F77DD),
+                        valueIndicatorColor: const Color(0xFF7F77DD),
                         showValueIndicator: ShowValueIndicator.always,
                       ),
                       child: Slider(
@@ -230,7 +230,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         },
                       ),
                     ),
-                    Row(
+                    const Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('1 yr', style: TextStyle(fontSize: 10, color: Colors.grey)),
@@ -243,10 +243,10 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       ],
                     ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
                     // Interests
-                    Text(
+                    const Text(
                       'Interests (select all that apply)',
                       style: TextStyle(
                         fontSize: 12,
@@ -254,7 +254,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         color: Color(0xFF3C3489),
                       ),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -272,14 +272,14 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                             });
                           },
                           child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? Color(0xFF7F77DD)
-                                  : Color(0xFFF5F5F5),
+                                  ? const Color(0xFF7F77DD)
+                                  : const Color(0xFFF5F5F5),
                               borderRadius: BorderRadius.circular(20),
                               border: isSelected
                                   ? null
@@ -293,9 +293,9 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                               children: [
                                 Text(
                                   interest['icon']!,
-                                  style: TextStyle(fontSize: 14),
+                                  style: const TextStyle(fontSize: 14),
                                 ),
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
                                 Text(
                                   interest['label']!,
                                   style: TextStyle(
@@ -315,25 +315,25 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       }).toList(),
                     ),
 
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
 
                     // Error message
                     if (errorMessage.isNotEmpty)
                       Container(
-                        padding: EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Color(0xFFFFEBEB),
+                          color: const Color(0xFFFFEBEB),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.error_outline,
+                            const Icon(Icons.error_outline,
                                 color: Colors.red, size: 16),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 errorMessage,
-                                style: TextStyle(
+                                style: const TextStyle(
                                     color: Colors.red, fontSize: 12),
                               ),
                             ),
@@ -341,7 +341,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                         ),
                       ),
 
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
                     // Save button
                     SizedBox(
@@ -350,13 +350,13 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       child: ElevatedButton(
                         onPressed: isLoading ? null : handleSave,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFF7F77DD),
+                          backgroundColor: const Color(0xFF7F77DD),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: isLoading
-                            ? SizedBox(
+                            ? const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -364,7 +364,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                            : Text(
+                            : const Text(
                           'Save Child Profile',
                           style: TextStyle(
                             fontSize: 15,
@@ -379,7 +379,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                 ),
               ),
 
-              SizedBox(height: 30),
+              const SizedBox(height: 30),
 
             ],
           ),

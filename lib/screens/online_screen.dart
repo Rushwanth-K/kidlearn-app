@@ -27,12 +27,12 @@ class _OnlineVideosScreenState extends State<OnlineVideosScreen>
   ];
 
   final Map<String, Color> categoryColors = {
-    'All':        Color(0xFFE24B4A),
-    'Education':  Color(0xFF185FA5),
-    'Creativity': Color(0xFF993556),
-    'Nature':     Color(0xFF3B6D11),
-    'Stories':    Color(0xFF854F0B),
-    'Music':      Color(0xFF993C1D),
+    'All':        const Color(0xFFE24B4A),
+    'Education':  const Color(0xFF185FA5),
+    'Creativity': const Color(0xFF993556),
+    'Nature':     const Color(0xFF3B6D11),
+    'Stories':    const Color(0xFF854F0B),
+    'Music':      const Color(0xFF993C1D),
   };
 
   final Map<String, String> categoryIcons = {
@@ -66,7 +66,7 @@ class _OnlineVideosScreenState extends State<OnlineVideosScreen>
                     (context, animation, secondaryAnimation, child) {
                   return FadeTransition(opacity: animation, child: child);
                 },
-                transitionDuration: Duration(milliseconds: 300),
+                transitionDuration: const Duration(milliseconds: 300),
               ),
             ).then((_) {
               if (mounted) _tabController.animateTo(0);
@@ -88,7 +88,7 @@ class _OnlineVideosScreenState extends State<OnlineVideosScreen>
     });
   }
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) async {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       await ScreenTimeService.addSeconds(1);
       print('Added 1 second to screen time');
     });
@@ -110,14 +110,14 @@ super.dispose();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF3C3489),
+      backgroundColor: const Color(0xFF3C3489),
       body: SafeArea(
         child: Column(
           children: [
 
             // ── HEADER ──
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
                 children: [
                   GestureDetector(
@@ -126,15 +126,15 @@ super.dispose();
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: Color(0xFF26215C),
+                        color: const Color(0xFF26215C),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(Icons.arrow_back,
+                      child: const Icon(Icons.arrow_back,
                           color: Colors.white70, size: 18),
                     ),
                   ),
-                  SizedBox(width: 12),
-                  Column(
+                  const SizedBox(width: 12),
+                  const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Online Videos',
@@ -151,30 +151,30 @@ super.dispose();
               ),
             ),
 
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
 
             // ── TAB BAR ──
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Color(0xFF26215C),
+                  color: const Color(0xFF26215C),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: EdgeInsets.all(4),
+                padding: const EdgeInsets.all(4),
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
-                    color: Color(0xFFE24B4A),
+                    color: const Color(0xFFE24B4A),
                     borderRadius: BorderRadius.circular(9),
                   ),
                   labelColor: Colors.white,
-                  unselectedLabelColor: Color(0xFFAFA9EC),
+                  unselectedLabelColor: const Color(0xFFAFA9EC),
                   labelStyle:
-                  TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                  unselectedLabelStyle: TextStyle(fontSize: 12),
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                  unselectedLabelStyle: const TextStyle(fontSize: 12),
                   dividerColor: Colors.transparent,
-                  tabs: [
+                  tabs: const [
                     Tab(text: '📺  Videos'),
                     Tab(text: '⚡  Shorts'),
                   ],
@@ -182,7 +182,7 @@ super.dispose();
               ),
             ),
 
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
 
             // ── TAB CONTENT ──
             Expanded(
@@ -197,7 +197,7 @@ super.dispose();
                       // Category pills
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Row(
                           children: categories.map((category) {
                             bool isSelected = selectedCategory == category;
@@ -205,13 +205,13 @@ super.dispose();
                               onTap: () =>
                                   setState(() => selectedCategory = category),
                               child: Container(
-                                margin: EdgeInsets.only(right: 8),
-                                padding: EdgeInsets.symmetric(
+                                margin: const EdgeInsets.only(right: 8),
+                                padding: const EdgeInsets.symmetric(
                                     horizontal: 14, vertical: 7),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? Color(0xFFE24B4A)
-                                      : Color(0xFF26215C),
+                                      ? const Color(0xFFE24B4A)
+                                      : const Color(0xFF26215C),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -223,7 +223,7 @@ super.dispose();
                                         : FontWeight.normal,
                                     color: isSelected
                                         ? Colors.white
-                                        : Color(0xFFAFA9EC),
+                                        : const Color(0xFFAFA9EC),
                                   ),
                                 ),
                               ),
@@ -232,12 +232,12 @@ super.dispose();
                         ),
                       ),
 
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
 
                       // Video list
                       Expanded(
                         child: Container(
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Color(0xFFF8F7FF),
                             borderRadius: BorderRadius.only(
                               topLeft: Radius.circular(24),
@@ -245,7 +245,7 @@ super.dispose();
                             ),
                           ),
                           child: isLoading
-                              ? Center(
+                              ? const Center(
                               child: CircularProgressIndicator(
                                   color: Color(0xFFE24B4A)))
                               : filteredVideos.isEmpty
@@ -254,15 +254,15 @@ super.dispose();
                               mainAxisAlignment:
                               MainAxisAlignment.center,
                               children: [
-                                Text('🎬',
+                                const Text('🎬',
                                     style:
                                     TextStyle(fontSize: 50)),
-                                SizedBox(height: 12),
-                                Text('No videos yet',
+                                const SizedBox(height: 12),
+                                const Text('No videos yet',
                                     style: TextStyle(
                                         color: Colors.grey,
                                         fontSize: 14)),
-                                SizedBox(height: 6),
+                                const SizedBox(height: 6),
                                 Text(
                                   'Long videos coming soon!',
                                   style: TextStyle(
@@ -273,13 +273,13 @@ super.dispose();
                             ),
                           )
                               : ListView.builder(
-                            padding: EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(16),
                             itemCount: filteredVideos.length,
                             itemBuilder: (context, index) {
                               final video = filteredVideos[index];
                               final color =
                                   categoryColors[video['category']] ??
-                                      Color(0xFFE24B4A);
+                                      const Color(0xFFE24B4A);
                               final icon =
                                   categoryIcons[video['category']] ??
                                       '🎬';
@@ -305,14 +305,14 @@ super.dispose();
                                 },
                                 child: Container(
                                   margin:
-                                  EdgeInsets.only(bottom: 10),
-                                  padding: EdgeInsets.all(12),
+                                  const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius:
                                     BorderRadius.circular(14),
                                     border: Border.all(
-                                        color: Color(0xFFEEEDFE),
+                                        color: const Color(0xFFEEEDFE),
                                         width: 0.5),
                                   ),
                                   child: Row(
@@ -329,10 +329,10 @@ super.dispose();
                                         ),
                                         child: Center(
                                             child: Text(icon,
-                                                style: TextStyle(
+                                                style: const TextStyle(
                                                     fontSize: 24))),
                                       ),
-                                      SizedBox(width: 12),
+                                      const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -341,18 +341,18 @@ super.dispose();
                                           children: [
                                             Text(
                                               video['title'],
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                   fontSize: 13,
                                                   fontWeight:
                                                   FontWeight.w600,
                                                   color: Color(
                                                       0xFF26215C)),
                                             ),
-                                            SizedBox(height: 4),
+                                            const SizedBox(height: 4),
                                             Row(
                                               children: [
                                                 Container(
-                                                  padding: EdgeInsets
+                                                  padding: const EdgeInsets
                                                       .symmetric(
                                                       horizontal:
                                                       7,
@@ -379,10 +379,10 @@ super.dispose();
                                                           FontWeight
                                                               .w500)),
                                                 ),
-                                                SizedBox(width: 6),
+                                                const SizedBox(width: 6),
                                                 Text(
                                                     '${video['duration']} · Age ${video['age_min']}-${video['age_max']}',
-                                                    style: TextStyle(
+                                                    style: const TextStyle(
                                                         fontSize: 10,
                                                         color: Colors
                                                             .grey)),
@@ -395,12 +395,12 @@ super.dispose();
                                         width: 32,
                                         height: 32,
                                         decoration: BoxDecoration(
-                                          color: Color(0xFFEEEDFE),
+                                          color: const Color(0xFFEEEDFE),
                                           borderRadius:
                                           BorderRadius.circular(
                                               8),
                                         ),
-                                        child: Icon(Icons.play_arrow,
+                                        child: const Icon(Icons.play_arrow,
                                             color: Color(0xFFE24B4A),
                                             size: 18),
                                       ),
@@ -420,7 +420,7 @@ super.dispose();
                   // This tab immediately navigates to fullscreen player
                   // via the TabController listener in initState
                   Container(
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: Colors.black,
                       borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(24),
@@ -429,10 +429,10 @@ super.dispose();
                     ),
                     child: Center(
                       child: isLoading
-                          ? CircularProgressIndicator(
+                          ? const CircularProgressIndicator(
                           color: Color(0xFFE24B4A))
                           : shortVideos.isEmpty
-                          ? Column(
+                          ? const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text('⚡',
@@ -444,7 +444,7 @@ super.dispose();
                                   fontSize: 14)),
                         ],
                       )
-                          : CircularProgressIndicator(
+                          : const CircularProgressIndicator(
                           color: Color(0xFFE24B4A)),
                     ),
                   ),

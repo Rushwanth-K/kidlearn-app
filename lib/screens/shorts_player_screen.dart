@@ -74,7 +74,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
             right: 0,
             child: SafeArea(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
                     GestureDetector(
@@ -86,15 +86,15 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                           color: Colors.black45,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.arrow_back,
                           color: Colors.white,
                           size: 18,
                         ),
                       ),
                     ),
-                    SizedBox(width: 12),
-                    Text(
+                    const SizedBox(width: 12),
+                    const Text(
                       'KidLearn Shorts',
                       style: TextStyle(
                         color: Colors.white,
@@ -102,16 +102,16 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Color(0xFFE24B4A),
+                        color: const Color(0xFFE24B4A),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         '${_currentIndex + 1} / ${widget.videos.length}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
@@ -125,7 +125,7 @@ class _ShortsPlayerScreenState extends State<ShortsPlayerScreen> {
           ),
 
           if (_currentIndex == 0)
-            Positioned(
+            const Positioned(
               bottom: 100,
               left: 0,
               right: 0,
@@ -229,7 +229,7 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
       setState(() => _isPlaying = true);
     }
 
-    Future.delayed(Duration(seconds: 2), () {
+    Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _showControls = false);
     });
   }
@@ -253,7 +253,7 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
           )
               : Container(
             color: Colors.black,
-            child: Center(
+            child: const Center(
               child: CircularProgressIndicator(
                 color: Color(0xFFE24B4A),
                 strokeWidth: 2,
@@ -267,7 +267,7 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
             right: 0,
             child: Container(
               height: 200,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
@@ -288,24 +288,24 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Color(0xFFE24B4A),
+                    color: const Color(0xFFE24B4A),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     widget.video['category'] ?? 'Education',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   widget.video['title'] ?? 'Video',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -313,10 +313,10 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Age ${widget.video['age_min']}-${widget.video['age_max']} · ${widget.video['duration']}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 11,
                   ),
@@ -338,10 +338,10 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
                     color: Colors.black45,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.shield, color: Color(0xFF9FE1CB), size: 22),
+                  child: const Icon(Icons.shield, color: Color(0xFF9FE1CB), size: 22),
                 ),
 
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 Container(
                   width: 44,
@@ -353,7 +353,7 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
                   child: Center(
                     child: Text(
                       '${widget.video['age_min']}+',
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -371,7 +371,7 @@ class _ShortVideoItemState extends State<ShortVideoItem> {
               child: Container(
                 width: 60,
                 height: 60,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.black45,
                   shape: BoxShape.circle,
                 ),

@@ -238,7 +238,7 @@ children: [
 
 _buildHeaderWithCard(),
 
-SizedBox(height: 24),
+const SizedBox(height: 24),
 
 if (!hasSearched)
 _buildHowItWorks()
@@ -273,7 +273,7 @@ right: 0,
 height: blueHeight,
 child: Container(
 padding: EdgeInsets.fromLTRB(20, topPad + 16, 20, 0),
-decoration: BoxDecoration(
+decoration: const BoxDecoration(
 color: _schoolBlue,
 borderRadius: BorderRadius.only(
 bottomLeft: Radius.circular(32),
@@ -291,15 +291,15 @@ borderRadius: BorderRadius.circular(14),
 child: InkWell(
 borderRadius: BorderRadius.circular(14),
 onTap: () => Navigator.pop(context),
-child: SizedBox(
+child: const SizedBox(
 width: 44,
 height: 44,
 child: Icon(Icons.arrow_back_rounded, color: Colors.white, size: 24),
 ),
 ),
 ),
-SizedBox(width: 14),
-Expanded(
+const SizedBox(width: 14),
+const Expanded(
 child: Column(
 mainAxisSize: MainAxisSize.min,
 crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,8 +327,8 @@ color: Color(0xFFDCEBFA),
 Container(
 width: 44,
 height: 44,
-decoration: BoxDecoration(color: _glass, shape: BoxShape.circle),
-child: Icon(Icons.school_rounded, color: Colors.white, size: 24),
+decoration: const BoxDecoration(color: _glass, shape: BoxShape.circle),
+child: const Icon(Icons.school_rounded, color: Colors.white, size: 24),
 ),
 ],
 ),
@@ -349,7 +349,7 @@ child: showSummary ? _buildSummaryCard() : _buildCodeCard(),
 BoxDecoration get _cardDecoration => BoxDecoration(
 color: Colors.white,
 borderRadius: BorderRadius.circular(24),
-boxShadow: [
+boxShadow: const [
 BoxShadow(
 color: Color(0x2E185FA5),
 blurRadius: 18,
@@ -362,33 +362,33 @@ offset: Offset(0, 6),
 Widget _buildCodeCard() {
 return Container(
 width: double.infinity,
-padding: EdgeInsets.all(20),
+padding: const EdgeInsets.all(20),
 decoration: _cardDecoration,
 child: Column(
 crossAxisAlignment: CrossAxisAlignment.start,
 children: [
-Text(
+const Text(
 'Enter your school code',
 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
 ),
-SizedBox(height: 2),
-Text(
+const SizedBox(height: 2),
+const Text(
 'Get these from your school or teacher',
 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _muted),
 ),
 
-SizedBox(height: 16),
+const SizedBox(height: 16),
 _buildLabel('School ID'),
-SizedBox(height: 6),
+const SizedBox(height: 6),
 _buildField(
 controller: _schoolIdController,
 hint: 'e.g. R_SCHOOL',
 action: TextInputAction.next,
 ),
 
-SizedBox(height: 14),
+const SizedBox(height: 14),
 _buildLabel('Class ID'),
-SizedBox(height: 6),
+const SizedBox(height: 6),
 _buildField(
 controller: _standardIdController,
 hint: 'e.g. SS1998_LKG_B',
@@ -396,7 +396,7 @@ action: TextInputAction.search,
 onSubmitted: (_) => _searchVideos(),
 ),
 
-SizedBox(height: 18),
+const SizedBox(height: 18),
 SizedBox(
 width: double.infinity,
 height: 56,
@@ -410,12 +410,12 @@ elevation: 0,
 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
 ),
 child: isLoading
-? SizedBox(
+? const SizedBox(
 width: 24,
 height: 24,
 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
 )
-: Row(
+: const Row(
 mainAxisAlignment: MainAxisAlignment.center,
 children: [
 Icon(Icons.search_rounded, size: 24, color: Colors.white),
@@ -436,7 +436,7 @@ style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)
 Widget _buildLabel(String text) {
 return Text(
 text,
-style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink),
+style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink),
 );
 }
 
@@ -458,17 +458,17 @@ textCapitalization: TextCapitalization.characters,
 textInputAction: action,
 inputFormatters: [_idFormatter],
 onSubmitted: onSubmitted,
-style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _ink),
+style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _ink),
 decoration: InputDecoration(
 hintText: hint,
-hintStyle: TextStyle(
+hintStyle: const TextStyle(
 fontSize: 18,
 fontWeight: FontWeight.w700,
 color: Color(0xFF66647F),
 ),
 filled: true,
 fillColor: _fieldBg,
-contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 enabledBorder: border(_fieldBorder),
 focusedBorder: border(_schoolBlue),
 ),
@@ -479,7 +479,7 @@ focusedBorder: border(_schoolBlue),
 Widget _buildSummaryCard() {
 return Container(
 width: double.infinity,
-padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 decoration: _cardDecoration,
 child: Row(
 children: [
@@ -487,7 +487,7 @@ Expanded(
 child: Column(
 crossAxisAlignment: CrossAxisAlignment.start,
 children: [
-Text(
+const Text(
 'Showing lessons for',
 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _muted),
 ),
@@ -495,22 +495,22 @@ Text(
 '$_searchedSchoolId · $_searchedStandardId',
 maxLines: 1,
 overflow: TextOverflow.ellipsis,
-style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
+style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
 ),
 ],
 ),
 ),
-SizedBox(width: 12),
+const SizedBox(width: 12),
 OutlinedButton(
 onPressed: _changeCode,
 style: OutlinedButton.styleFrom(
-minimumSize: Size(0, 44),
-padding: EdgeInsets.symmetric(horizontal: 16),
+minimumSize: const Size(0, 44),
+padding: const EdgeInsets.symmetric(horizontal: 16),
 foregroundColor: _schoolBlue,
-side: BorderSide(color: _schoolBlue, width: 2),
+side: const BorderSide(color: _schoolBlue, width: 2),
 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
 ),
-child: Text(
+child: const Text(
 'Change',
 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
 ),
@@ -531,8 +531,8 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
     ];
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20),
-      padding: EdgeInsets.fromLTRB(18, 18, 18, 4),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 4),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
@@ -540,31 +540,31 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'How it works',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _schoolBlue),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           for (int i = 0; i < steps.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.only(bottom: 14),
               child: Row(
                 children: [
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: _schoolBlue, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(color: _schoolBlue, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: Text(
                       '${i + 1}',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       steps[i],
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         height: 1.35,
@@ -585,8 +585,8 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
   // ─────────────────────────────────────────
   Widget _buildInvalidState() {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20),
-      padding: EdgeInsets.all(24),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(24),
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
@@ -597,17 +597,17 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(color: Color(0xFFE6F1FB), shape: BoxShape.circle),
-            child: Icon(Icons.search_off_rounded, size: 38, color: _schoolBlue),
+            decoration: const BoxDecoration(color: Color(0xFFE6F1FB), shape: BoxShape.circle),
+            child: const Icon(Icons.search_off_rounded, size: 38, color: _schoolBlue),
           ),
-          SizedBox(height: 14),
-          Text(
+          const SizedBox(height: 14),
+          const Text(
             'We could not find that class',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
           ),
-          SizedBox(height: 6),
-          Text(
+          const SizedBox(height: 6),
+          const Text(
             'Please check the School ID and Class ID and try again.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.35, color: _muted),
@@ -644,30 +644,30 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
 
   Widget _buildActivitiesCard() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         elevation: 1,
-        shadowColor: Color(0x143C3489),
+        shadowColor: const Color(0x143C3489),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: _openEvents,
           child: Padding(
-            padding: EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: Color(0xFF3C3489),
+                    color: const Color(0xFF3C3489),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.celebration_rounded, color: Colors.white, size: 24),
+                  child: const Icon(Icons.celebration_rounded, color: Colors.white, size: 24),
                 ),
-                SizedBox(width: 14),
-                Expanded(
+                const SizedBox(width: 14),
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -682,19 +682,19 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                     ],
                   ),
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Color(0xFFE6F1FB),
+                    color: const Color(0xFFE6F1FB),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     eventCount == 1 ? '1 activity' : '$eventCount activities',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _schoolBlue),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _schoolBlue),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: _schoolBlue, size: 24),
+                const Icon(Icons.chevron_right_rounded, color: _schoolBlue, size: 24),
               ],
             ),
           ),
@@ -705,14 +705,14 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
 
   Widget _buildNoLessonsNote() {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20),
-      padding: EdgeInsets.all(18),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(18),
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Text(
+      child: const Text(
         'No lessons for this class yet.',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _muted),
@@ -727,23 +727,23 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
       children: [
 
         Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 countLabel(groups.length, 'subject'),
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Color(0xFFE6F1FB),
+                  color: const Color(0xFFE6F1FB),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   _classChipLabel,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _schoolBlue),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _schoolBlue),
                 ),
               ),
             ],
@@ -758,17 +758,17 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
 
   Widget _buildSubjectCard(SubjectGroup group) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         elevation: 1,
-        shadowColor: Color(0x143C3489),
+        shadowColor: const Color(0x143C3489),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => _openSubject(group),
           child: Padding(
-            padding: EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
 
@@ -783,36 +783,36 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                   child: Text(
                     group.name.substring(0, 1).toUpperCase(),
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                 ),
 
-                SizedBox(width: 14),
+                const SizedBox(width: 14),
 
                 Expanded(
                   child: Text(
                     group.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
                   ),
                 ),
 
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
 
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Color(0xFFE6F1FB),
+                    color: const Color(0xFFE6F1FB),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     countLabel(group.total, 'lesson'),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _schoolBlue),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _schoolBlue),
                   ),
                 ),
 
-                Icon(Icons.chevron_right_rounded, color: _schoolBlue, size: 24),
+                const Icon(Icons.chevron_right_rounded, color: _schoolBlue, size: 24),
 
               ],
             ),

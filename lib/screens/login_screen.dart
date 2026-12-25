@@ -100,16 +100,16 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Welcome back!',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink),
             ),
-            SizedBox(height: 2),
-            Text(
+            const SizedBox(height: 2),
+            const Text(
               'Sign in to your parent account',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _muted),
             ),
-            SizedBox(height: 18),
+            const SizedBox(height: 18),
 
             _AuthField(
               label: 'Email',
@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.emailAddress,
               action: TextInputAction.next,
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             _AuthField(
               label: 'Password',
               controller: passwordController,
@@ -140,11 +140,11 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
 
             if (errorMessage.isNotEmpty) ...[
-              SizedBox(height: 14),
+              const SizedBox(height: 14),
               _MessageBanner(text: errorMessage, isError: true),
             ],
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             _PrimaryButton(
               label: 'Login to KidLearn',
               isLoading: isLoading,
@@ -218,7 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (result['parentId'] != null) {
       setState(() => successMessage = 'Account created! You can now login.');
-      await Future.delayed(Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 2));
       if (!mounted) return;
       _goToLogin();
     } else {
@@ -237,16 +237,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               'Create account',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink),
             ),
-            SizedBox(height: 2),
-            Text(
+            const SizedBox(height: 2),
+            const Text(
               'Register as a parent to get started',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _muted),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             _AuthField(
               label: 'Full name',
@@ -256,7 +256,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.name,
               action: TextInputAction.next,
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             _AuthField(
               label: 'Email',
               controller: emailController,
@@ -265,7 +265,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.emailAddress,
               action: TextInputAction.next,
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             _AuthField(
               label: 'Password',
               controller: passwordController,
@@ -286,15 +286,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
 
             if (errorMessage.isNotEmpty) ...[
-              SizedBox(height: 14),
+              const SizedBox(height: 14),
               _MessageBanner(text: errorMessage, isError: true),
             ],
             if (successMessage.isNotEmpty) ...[
-              SizedBox(height: 14),
+              const SizedBox(height: 14),
               _MessageBanner(text: successMessage, isError: false),
             ],
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             _PrimaryButton(
               label: 'Create Account',
               isLoading: isLoading,
@@ -320,11 +320,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 Widget _cardBox({required Widget child}) {
   return Container(
     width: double.infinity,
-    padding: EdgeInsets.all(22),
+    padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
-      boxShadow: [
+      boxShadow: const [
         BoxShadow(
           color: Color(0x293C3489),
           blurRadius: 18,
@@ -367,7 +367,7 @@ class _AuthLayout extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                  color: selected ? Colors.white : Color(0xFFD9D6F5),
+                  color: selected ? Colors.white : const Color(0xFFD9D6F5),
                 ),
               ),
             ),
@@ -402,13 +402,13 @@ class _AuthLayout extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: Color(0xFFE24B4A),
+                        color: const Color(0xFFE24B4A),
                         borderRadius: BorderRadius.circular(22),
                       ),
-                      child: Icon(Icons.play_circle_rounded, color: Colors.white, size: 42),
+                      child: const Icon(Icons.play_circle_rounded, color: Colors.white, size: 42),
                     ),
-                    SizedBox(height: 12),
-                    Text(
+                    const SizedBox(height: 12),
+                    const Text(
                       'KidLearn',
                       style: TextStyle(
                         fontSize: 32,
@@ -417,7 +417,7 @@ class _AuthLayout extends StatelessWidget {
                         color: Colors.white,
                       ),
                     ),
-                    Text(
+                    const Text(
                       'Safe videos for your child',
                       style: TextStyle(
                         fontSize: 15,
@@ -425,9 +425,9 @@ class _AuthLayout extends StatelessWidget {
                         color: Color(0xFFD9D6F5),
                       ),
                     ),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     Container(
-                      padding: EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: _purpleDark,
                         borderRadius: BorderRadius.circular(16),
@@ -452,7 +452,7 @@ class _AuthLayout extends StatelessWidget {
                     right: 0,
                     height: 64,
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: _purple,
                         borderRadius: BorderRadius.only(
                           bottomLeft: Radius.circular(32),
@@ -462,13 +462,13 @@ class _AuthLayout extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: card,
                   ),
                 ],
               ),
 
-              SizedBox(height: 18),
+              const SizedBox(height: 18),
               footer,
               SizedBox(height: bottomPad + 24),
             ],
@@ -515,19 +515,19 @@ class _AuthField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink),
         ),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
           obscureText: obscure,
           keyboardType: keyboardType,
           textInputAction: action,
           onSubmitted: onSubmitted,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
+            hintStyle: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: Color(0xFF66647F),
@@ -536,7 +536,7 @@ class _AuthField extends StatelessWidget {
             suffixIcon: trailing,
             filled: true,
             fillColor: _fieldBg,
-            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             enabledBorder: border(_fieldBorder),
             focusedBorder: border(_purple),
           ),
@@ -555,12 +555,12 @@ class _MessageBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = isError ? Color(0xFFFFEBEB) : Color(0xFFE1F5EE);
-    final Color fg = isError ? Color(0xFFB3261E) : Color(0xFF085041);
+    final Color bg = isError ? const Color(0xFFFFEBEB) : const Color(0xFFE1F5EE);
+    final Color fg = isError ? const Color(0xFFB3261E) : const Color(0xFF085041);
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(12),
@@ -572,7 +572,7 @@ class _MessageBanner extends StatelessWidget {
             color: fg,
             size: 20,
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
@@ -612,14 +612,14 @@ class _PrimaryButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: isLoading
-            ? SizedBox(
+            ? const SizedBox(
           width: 24,
           height: 24,
           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
         )
             : Text(
           label,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
         ),
       ),
     );
@@ -645,15 +645,15 @@ class _AuthFooterLink extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: RichText(
             text: TextSpan(
               text: prefix,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _muted),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _muted),
               children: [
                 TextSpan(
                   text: action,
-                  style: TextStyle(fontWeight: FontWeight.w800, color: _red),
+                  style: const TextStyle(fontWeight: FontWeight.w800, color: _red),
                 ),
               ],
             ),

@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
       title: 'KidLearn',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: Color(0xFF7F77DD),
+        scaffoldBackgroundColor: const Color(0xFF7F77DD),
       ),
       // AuthGate checks the saved login first, then opens the right screen
       home: const AuthGate(),

@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     loadScreenTime();
     _loadParentName();
     _loadParentId();
-    _homeTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+    _homeTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       loadScreenTime();
     });
   }
@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (locked) {
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => LockedScreen()),
+        MaterialPageRoute(builder: (context) => const LockedScreen()),
       );
     } else {
       await Navigator.push(
@@ -143,15 +143,15 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildHeaderWithScreenTime(),
 
               // space for the part of the screen-time card that hangs below the header
-              SizedBox(height: 82),
+              const SizedBox(height: 82),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
 
-                    Padding(
+                    const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         'What shall we watch?',
@@ -163,11 +163,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
                     _buildOnlineCard(),
 
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
                     // Offline + School side by side, same height
                     IntrinsicHeight(
@@ -180,10 +180,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               icon: Icons.file_download_outlined,
                               title: 'Offline Videos',
                               subtitle: 'Saved on this phone, no internet needed',
-                              onTap: () => checkAndNavigate(OfflineVideosScreen()),
+                              onTap: () => checkAndNavigate(const OfflineVideosScreen()),
                             ),
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: _buildSmallCard(
                               color: _schoolBlue,
@@ -192,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               subtitle: 'Lessons from your teacher, by class',
                               onTap: () => Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (context) => SchoolVideosScreen()),
+                                MaterialPageRoute(builder: (context) => const SchoolVideosScreen()),
                               ).then((_) => loadScreenTime()),
                             ),
                           ),
@@ -200,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
                     _buildParentButton(),
 
@@ -229,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(24, topPad + 20, 24, 84),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: _brandPurple,
             borderRadius: BorderRadius.only(
               bottomLeft: Radius.circular(32),
@@ -244,18 +244,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       _getGreeting(),
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFFD9D6F5),
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Hi $_parentName!',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
@@ -267,11 +267,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 width: 52,
                 height: 52,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: _brandRed,
                   shape: BoxShape.circle,
                 ),
-                child: Center(
+                child: const Center(
                   child: Text('🦁', style: TextStyle(fontSize: 26)),
                 ),
               ),
@@ -293,11 +293,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildScreenTimeCard() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color(0x243C3489),
             blurRadius: 18,
@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              const Text(
                 'Screen time today',
                 style: TextStyle(
                   fontSize: 14,
@@ -321,7 +321,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Text(
                 screenTimeText,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: _brandPurple,
@@ -329,25 +329,25 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: screenTimeProgress,
               minHeight: 12,
-              backgroundColor: Color(0xFFE6F3F7).withOpacity(0) == Colors.transparent
-                  ? Color(0xFFE6E3F7)
-                  : Color(0xFFE6E3F7),
+              backgroundColor: const Color(0xFFE6F3F7).withOpacity(0) == Colors.transparent
+                  ? const Color(0xFFE6E3F7)
+                  : const Color(0xFFE6E3F7),
               // turns red when more than 80% of the time is used
               valueColor: AlwaysStoppedAnimation<Color>(
                 screenTimeProgress > 0.8 ? _brandRed : _brandPurple,
               ),
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             '$minutesLeft ${minutesLeft == 1 ? 'minute' : 'minutes'} left to play and learn',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: _mutedText,
@@ -367,16 +367,16 @@ class _HomeScreenState extends State<HomeScreen> {
       borderRadius: BorderRadius.circular(26),
       child: InkWell(
         borderRadius: BorderRadius.circular(26),
-        onTap: () => checkAndNavigate(OnlineVideosScreen()),
+        onTap: () => checkAndNavigate(const OnlineVideosScreen()),
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Online Videos',
                       style: TextStyle(
                         fontSize: 26,
@@ -384,8 +384,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
+                    const SizedBox(height: 6),
+                    const Text(
                       'Fun videos and Shorts picked for kids',
                       style: TextStyle(
                         fontSize: 14,
@@ -394,14 +394,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -420,15 +420,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: _glass,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.play_arrow_rounded, size: 48, color: Colors.white),
+                child: const Icon(Icons.play_arrow_rounded, size: 48, color: Colors.white),
               ),
             ],
           ),
@@ -454,18 +454,18 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(26),
         onTap: onTap,
         child: Container(
-          constraints: BoxConstraints(minHeight: 196),
-          padding: EdgeInsets.all(18),
+          constraints: const BoxConstraints(minHeight: 196),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Padding(
-                padding: EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     color: _glass,
                     shape: BoxShape.circle,
                   ),
@@ -477,17 +477,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
                       color: Colors.white,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       height: 1.3,
@@ -509,7 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildParentButton() {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
-      side: BorderSide(color: _brandPurple, width: 2),
+      side: const BorderSide(color: _brandPurple, width: 2),
     );
 
     return Material(
@@ -524,9 +524,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ).then((_) => loadScreenTime()),
         child: Container(
-          constraints: BoxConstraints(minHeight: 56),
+          constraints: const BoxConstraints(minHeight: 56),
           alignment: Alignment.center,
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.lock_rounded, size: 22, color: _brandPurple),

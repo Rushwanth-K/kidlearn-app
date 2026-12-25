@@ -26,21 +26,21 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
   ];
 
   final Map<String, Color> categoryColors = {
-    'All':        Color(0xFFE24B4A),
-    'Education':  Color(0xFF185FA5),
-    'Creativity': Color(0xFF993556),
-    'Nature':     Color(0xFF3B6D11),
-    'Stories':    Color(0xFF854F0B),
-    'Music':      Color(0xFF993C1D),
+    'All':        const Color(0xFFE24B4A),
+    'Education':  const Color(0xFF185FA5),
+    'Creativity': const Color(0xFF993556),
+    'Nature':     const Color(0xFF3B6D11),
+    'Stories':    const Color(0xFF854F0B),
+    'Music':      const Color(0xFF993C1D),
   };
 
   final Map<String, Color> categoryBgColors = {
-    'All':        Color(0xFFFFEBEB),
-    'Education':  Color(0xFFE6F1FB),
-    'Creativity': Color(0xFFF9E8EF),
-    'Nature':     Color(0xFFEAF3DE),
-    'Stories':    Color(0xFFFAEEDA),
-    'Music':      Color(0xFFFAECE7),
+    'All':        const Color(0xFFFFEBEB),
+    'Education':  const Color(0xFFE6F1FB),
+    'Creativity': const Color(0xFFF9E8EF),
+    'Nature':     const Color(0xFFEAF3DE),
+    'Stories':    const Color(0xFFFAEEDA),
+    'Music':      const Color(0xFFFAECE7),
   };
 
   final Map<String, String> categoryIcons = {
@@ -61,7 +61,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
 
   // ✅ NEW — same pattern as online_screen.dart
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) async {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       await ScreenTimeService.addSeconds(1);
       print('Offline screen time: +1 second');
     });
@@ -83,7 +83,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: const Text(
           'Select Category',
           style: TextStyle(
             fontSize: 16,
@@ -95,14 +95,14 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
           mainAxisSize: MainAxisSize.min,
           children: ['Education', 'Creativity', 'Nature', 'Stories', 'Music']
               .map((cat) {
-            final color = categoryColors[cat] ?? Color(0xFFE24B4A);
-            final bg = categoryBgColors[cat] ?? Color(0xFFFFEBEB);
+            final color = categoryColors[cat] ?? const Color(0xFFE24B4A);
+            final bg = categoryBgColors[cat] ?? const Color(0xFFFFEBEB);
             final icon = categoryIcons[cat] ?? '🎬';
             return GestureDetector(
               onTap: () => Navigator.pop(context, cat),
               child: Container(
-                margin: EdgeInsets.only(bottom: 8),
-                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(10),
@@ -110,8 +110,8 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                 ),
                 child: Row(
                   children: [
-                    Text(icon, style: TextStyle(fontSize: 18)),
-                    SizedBox(width: 10),
+                    Text(icon, style: const TextStyle(fontSize: 18)),
+                    const SizedBox(width: 10),
                     Text(
                       cat,
                       style: TextStyle(
@@ -120,7 +120,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                         color: color,
                       ),
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Icon(Icons.chevron_right, color: color, size: 18),
                   ],
                 ),
@@ -154,20 +154,20 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete Video', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
-        content: Text('Are you sure you want to delete this video?', style: TextStyle(fontSize: 13, color: Colors.grey)),
+        title: const Text('Delete Video', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF3C3489))),
+        content: const Text('Are you sure you want to delete this video?', style: TextStyle(fontSize: 13, color: Colors.grey)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFFE24B4A),
+              backgroundColor: const Color(0xFFE24B4A),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
-            child: Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -192,14 +192,14 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF3C3489),
+      backgroundColor: const Color(0xFF3C3489),
       body: SafeArea(
         child: Column(
           children: [
 
             // ── HEADER ──
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(
                 children: [
 
@@ -211,15 +211,15 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: Color(0xFF26215C),
+                            color: const Color(0xFF26215C),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(Icons.arrow_back,
+                          child: const Icon(Icons.arrow_back,
                               color: Colors.white70, size: 18),
                         ),
                       ),
-                      SizedBox(width: 12),
-                      Column(
+                      const SizedBox(width: 12),
+                      const Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Offline Videos',
@@ -232,17 +232,17 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                   fontSize: 10, color: Color(0xFFAFA9EC))),
                         ],
                       ),
-                      Spacer(),
+                      const Spacer(),
                       GestureDetector(
                         onTap: pickVideo,
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Color(0xFFE24B4A),
+                            color: const Color(0xFFE24B4A),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Row(
+                          child: const Row(
                             children: [
                               Icon(Icons.add, color: Colors.white, size: 16),
                               SizedBox(width: 4),
@@ -258,76 +258,76 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                     ],
                   ),
 
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
                   // Stats row
                   Row(
                     children: [
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Color(0xFF26215C),
+                            color: const Color(0xFF26215C),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Column(
                             children: [
                               Text(
                                 '${videos.length}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white),
                               ),
-                              Text('Total',
+                              const Text('Total',
                                   style: TextStyle(
                                       fontSize: 9, color: Color(0xFFAFA9EC))),
                             ],
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Color(0xFF26215C),
+                            color: const Color(0xFF26215C),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Column(
                             children: [
                               Text(
                                 '${countByCategory('Education')}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF85B7EB)),
                               ),
-                              Text('Education',
+                              const Text('Education',
                                   style: TextStyle(
                                       fontSize: 9, color: Color(0xFFAFA9EC))),
                             ],
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Color(0xFF26215C),
+                            color: const Color(0xFF26215C),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Column(
                             children: [
                               Text(
                                 '${countByCategory('Nature')}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF9FE1CB)),
                               ),
-                              Text('Nature',
+                              const Text('Nature',
                                   style: TextStyle(
                                       fontSize: 9, color: Color(0xFFAFA9EC))),
                             ],
@@ -341,12 +341,12 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
               ),
             ),
 
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
 
             // ── WHITE SECTION ──
             Expanded(
               child: Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Color(0xFFF8F7FF),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(24),
@@ -359,23 +359,23 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                     // Category pills
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                       child: Row(
                         children: categories.map((category) {
                           bool isSelected = selectedCategory == category;
-                          final color = categoryColors[category] ?? Color(0xFFE24B4A);
+                          final color = categoryColors[category] ?? const Color(0xFFE24B4A);
                           final icon = categoryIcons[category] ?? '🎬';
                           return GestureDetector(
                             onTap: () =>
                                 setState(() => selectedCategory = category),
                             child: Container(
-                              margin: EdgeInsets.only(right: 8),
-                              padding: EdgeInsets.symmetric(
+                              margin: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Color(0xFFE24B4A)
-                                    : Color(0xFFEEEDFE),
+                                    ? const Color(0xFFE24B4A)
+                                    : const Color(0xFFEEEDFE),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
@@ -387,7 +387,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                       : FontWeight.normal,
                                   color: isSelected
                                       ? Colors.white
-                                      : Color(0xFF3C3489),
+                                      : const Color(0xFF3C3489),
                                 ),
                               ),
                             ),
@@ -396,7 +396,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
                     // Video list or empty state
                     Expanded(
@@ -404,9 +404,9 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                           ? Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('📂', style: TextStyle(fontSize: 60)),
-                          SizedBox(height: 16),
-                          Text(
+                          const Text('📂', style: TextStyle(fontSize: 60)),
+                          const SizedBox(height: 16),
+                          const Text(
                             'No videos yet',
                             style: TextStyle(
                               fontSize: 16,
@@ -414,8 +414,8 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                               color: Color(0xFF3C3489),
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(
+                          const SizedBox(height: 8),
+                          const Text(
                             'Tap Add Video to upload\nyour first video for your child',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -423,14 +423,14 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                               color: Colors.grey,
                             ),
                           ),
-                          SizedBox(height: 24),
+                          const SizedBox(height: 24),
                           GestureDetector(
                             onTap: pickVideo,
                             child: Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 24, vertical: 12),
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
+                                gradient: const LinearGradient(
                                   colors: [
                                     Color(0xFFE24B4A),
                                     Color(0xFF3C3489),
@@ -440,7 +440,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                 ),
                                 borderRadius: BorderRadius.circular(30),
                               ),
-                              child: Row(
+                              child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.add,
@@ -461,25 +461,25 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                         ],
                       )
                           : ListView.builder(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: filteredVideos.length,
                         itemBuilder: (context, index) {
                           final video = filteredVideos[index];
                           final color = categoryColors[video['category']] ??
-                              Color(0xFFE24B4A);
+                              const Color(0xFFE24B4A);
                           final bg = categoryBgColors[video['category']] ??
-                              Color(0xFFFFEBEB);
+                              const Color(0xFFFFEBEB);
                           final icon =
                               categoryIcons[video['category']] ?? '🎬';
 
                           return Container(
-                            margin: EdgeInsets.only(bottom: 10),
-                            padding: EdgeInsets.all(12),
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                  color: Color(0xFFEEEDFE), width: 0.5),
+                                  color: const Color(0xFFEEEDFE), width: 0.5),
                             ),
                             child: Row(
                               children: [
@@ -496,11 +496,11 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                   child: Center(
                                     child: Text(icon,
                                         style:
-                                        TextStyle(fontSize: 24)),
+                                        const TextStyle(fontSize: 24)),
                                   ),
                                 ),
 
-                                SizedBox(width: 12),
+                                const SizedBox(width: 12),
 
                                 // Title and category
                                 Expanded(
@@ -510,7 +510,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                     children: [
                                       Text(
                                         video['title'],
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
                                           color: Color(0xFF26215C),
@@ -518,11 +518,11 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      SizedBox(height: 4),
+                                      const SizedBox(height: 4),
                                       Row(
                                         children: [
                                           Container(
-                                            padding: EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                                 horizontal: 7,
                                                 vertical: 2),
                                             decoration: BoxDecoration(
@@ -540,8 +540,8 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                                   FontWeight.w500),
                                             ),
                                           ),
-                                          SizedBox(width: 6),
-                                          Text('Offline',
+                                          const SizedBox(width: 6),
+                                          const Text('Offline',
                                               style: TextStyle(
                                                   fontSize: 10,
                                                   color: Colors.grey)),
@@ -551,7 +551,7 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                   ),
                                 ),
 
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
 
                                 // ✅ Play button — timer pauses while video plays
                                 GestureDetector(
@@ -574,17 +574,17 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                     width: 34,
                                     height: 34,
                                     decoration: BoxDecoration(
-                                      color: Color(0xFFEEEDFE),
+                                      color: const Color(0xFFEEEDFE),
                                       borderRadius:
                                       BorderRadius.circular(8),
                                     ),
-                                    child: Icon(Icons.play_arrow,
+                                    child: const Icon(Icons.play_arrow,
                                         color: Color(0xFFE24B4A),
                                         size: 18),
                                   ),
                                 ),
 
-                                SizedBox(width: 6),
+                                const SizedBox(width: 6),
 
                                 // Delete button
                                 GestureDetector(
@@ -594,11 +594,11 @@ class _OfflineVideosScreenState extends State<OfflineVideosScreen> {
                                     width: 34,
                                     height: 34,
                                     decoration: BoxDecoration(
-                                      color: Color(0xFFFFEBEB),
+                                      color: const Color(0xFFFFEBEB),
                                       borderRadius:
                                       BorderRadius.circular(8),
                                     ),
-                                    child: Icon(Icons.delete_outline,
+                                    child: const Icon(Icons.delete_outline,
                                         color: Color(0xFFE24B4A),
                                         size: 18),
                                   ),

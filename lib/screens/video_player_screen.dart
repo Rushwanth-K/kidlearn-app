@@ -139,7 +139,7 @@ _hideTimer?.cancel();
 
 void _startHideTimer() {
 _hideTimer?.cancel();
-_hideTimer = Timer(Duration(seconds: 3), () {
+_hideTimer = Timer(const Duration(seconds: 3), () {
 if (mounted && _controller.value.isPlaying) {
 setState(() => _showControls = false);
 }
@@ -173,14 +173,14 @@ child: VideoPlayer(_controller),
 ),
 ),
 )
-: CircularProgressIndicator(color: Colors.white),
+: const CircularProgressIndicator(color: Colors.white),
 ),
 
 AnimatedOpacity(
 opacity: _showControls ? 1.0 : 0.0,
-duration: Duration(milliseconds: 300),
+duration: const Duration(milliseconds: 300),
 child: Container(
-decoration: BoxDecoration(
+decoration: const BoxDecoration(
 gradient: LinearGradient(
 begin: Alignment.topCenter,
 end: Alignment.bottomCenter,
@@ -197,7 +197,7 @@ child: Column(
 children: [
 
 Padding(
-padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 child: Row(
 children: [
 GestureDetector(
@@ -209,14 +209,14 @@ decoration: BoxDecoration(
 color: Colors.white24,
 borderRadius: BorderRadius.circular(10),
 ),
-child: Icon(Icons.arrow_back, color: Colors.white, size: 18),
+child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
 ),
 ),
-SizedBox(width: 12),
+const SizedBox(width: 12),
 Expanded(
 child: Text(
 widget.videoTitle,
-style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
 overflow: TextOverflow.ellipsis,
 ),
 ),
@@ -224,10 +224,10 @@ overflow: TextOverflow.ellipsis,
 ),
 ),
 
-Spacer(),
+const Spacer(),
 
 Padding(
-padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
 child: Column(
 children: [
 
@@ -235,14 +235,14 @@ if (isInitialized)
 VideoProgressIndicator(
 _controller,
 allowScrubbing: true,
-colors: VideoProgressColors(
+colors: const VideoProgressColors(
 playedColor: Colors.white,
 bufferedColor: Colors.white38,
 backgroundColor: Colors.white24,
 ),
 ),
 
-SizedBox(height: 10),
+const SizedBox(height: 10),
 
 Row(
 mainAxisAlignment: MainAxisAlignment.center,
@@ -250,34 +250,34 @@ children: [
 GestureDetector(
 onTap: () {
 final pos = _controller.value.position;
-_controller.seekTo(pos - Duration(seconds: 10));
+_controller.seekTo(pos - const Duration(seconds: 10));
 _startHideTimer();
 },
-child: Icon(Icons.replay_10, color: Colors.white, size: 30),
+child: const Icon(Icons.replay_10, color: Colors.white, size: 30),
 ),
-SizedBox(width: 28),
+const SizedBox(width: 28),
 GestureDetector(
 onTap: togglePlay,
 child: Container(
 width: 52,
 height: 52,
-decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
 child: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.black, size: 28),
 ),
 ),
-SizedBox(width: 28),
+const SizedBox(width: 28),
 GestureDetector(
 onTap: () {
 final pos = _controller.value.position;
-_controller.seekTo(pos + Duration(seconds: 10));
+_controller.seekTo(pos + const Duration(seconds: 10));
 _startHideTimer();
 },
-child: Icon(Icons.forward_10, color: Colors.white, size: 30),
+child: const Icon(Icons.forward_10, color: Colors.white, size: 30),
 ),
 ],
 ),
 
-SizedBox(height: 8),
+const SizedBox(height: 8),
 
 if (isInitialized)
 Row(
@@ -285,11 +285,11 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
 children: [
 Text(
 _formatDuration(_controller.value.position),
-style: TextStyle(color: Colors.white70, fontSize: 11),
+style: const TextStyle(color: Colors.white70, fontSize: 11),
 ),
 Text(
 _formatDuration(_controller.value.duration),
-style: TextStyle(color: Colors.white70, fontSize: 11),
+style: const TextStyle(color: Colors.white70, fontSize: 11),
 ),
 ],
 ),
@@ -316,7 +316,7 @@ style: TextStyle(color: Colors.white70, fontSize: 11),
             children: [
 
               Padding(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
                     GestureDetector(
@@ -325,14 +325,14 @@ style: TextStyle(color: Colors.white70, fontSize: 11),
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)),
-                        child: Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                        child: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         widget.videoTitle,
-                        style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500),
+                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -347,15 +347,15 @@ style: TextStyle(color: Colors.white70, fontSize: 11),
                     aspectRatio: _controller.value.aspectRatio,
                     child: VideoPlayer(_controller),
                   )
-                      : CircularProgressIndicator(color: Colors.white),
+                      : const CircularProgressIndicator(color: Colors.white),
                 ),
               ),
 
               AnimatedOpacity(
                 opacity: _showControls ? 1.0 : 0.0,
-                duration: Duration(milliseconds: 300),
+                duration: const Duration(milliseconds: 300),
                 child: Padding(
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
 
@@ -363,25 +363,25 @@ style: TextStyle(color: Colors.white70, fontSize: 11),
                         VideoProgressIndicator(
                           _controller,
                           allowScrubbing: true,
-                          colors: VideoProgressColors(
+                          colors: const VideoProgressColors(
                             playedColor: Colors.white,
                             bufferedColor: Colors.white38,
                             backgroundColor: Colors.white12,
                           ),
                         ),
 
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
                       if (isInitialized)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(_formatDuration(_controller.value.position), style: TextStyle(color: Colors.white70, fontSize: 11)),
-                            Text(_formatDuration(_controller.value.duration), style: TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(_formatDuration(_controller.value.position), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(_formatDuration(_controller.value.duration), style: const TextStyle(color: Colors.white70, fontSize: 11)),
                           ],
                         ),
 
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -389,34 +389,34 @@ style: TextStyle(color: Colors.white70, fontSize: 11),
                           GestureDetector(
                             onTap: () {
                               final pos = _controller.value.position;
-                              _controller.seekTo(pos - Duration(seconds: 10));
+                              _controller.seekTo(pos - const Duration(seconds: 10));
                               _startHideTimer();
                             },
-                            child: Icon(Icons.replay_10, color: Colors.white, size: 32),
+                            child: const Icon(Icons.replay_10, color: Colors.white, size: 32),
                           ),
-                          SizedBox(width: 32),
+                          const SizedBox(width: 32),
                           GestureDetector(
                             onTap: togglePlay,
                             child: Container(
                               width: 60,
                               height: 60,
-                              decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                               child: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.black, size: 32),
                             ),
                           ),
-                          SizedBox(width: 32),
+                          const SizedBox(width: 32),
                           GestureDetector(
                             onTap: () {
                               final pos = _controller.value.position;
-                              _controller.seekTo(pos + Duration(seconds: 10));
+                              _controller.seekTo(pos + const Duration(seconds: 10));
                               _startHideTimer();
                             },
-                            child: Icon(Icons.forward_10, color: Colors.white, size: 32),
+                            child: const Icon(Icons.forward_10, color: Colors.white, size: 32),
                           ),
                         ],
                       ),
 
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
                     ],
                   ),
