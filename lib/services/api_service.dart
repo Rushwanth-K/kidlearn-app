@@ -258,7 +258,30 @@ class ApiService {
     }
   }
 
+  // ── GET SCHOOL ACTIVITIES (events) ──
+  // Needs the parent login. null = the request failed, [] = no activities yet
+  static Future<List<dynamic>?> getSchoolEvents(String schoolId,
+      String standardId) async {
+    try {
+      final token = await getToken();
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/events/school/$schoolId/$standardId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      if (response.statusCode != 200) return null;
+      final data = jsonDecode(response.body);
+      if (data is List) return data;
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
 // ── LINK CHILD TO SCHOOL ──
+
   static Future<Map<String, dynamic>> linkChildToSchool({
     required int childId,
     required String schoolId,

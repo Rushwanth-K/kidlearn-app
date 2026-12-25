@@ -6,6 +6,7 @@ import 'video_player_screen.dart';
 import 'school_lesson_screens.dart';
 import '../services/consent_service.dart';
 import 'consent_screens.dart';
+import 'school_events_screen.dart';
 
 // ── Colors used on this screen ──
 const Color _schoolBlue = Color(0xFF185FA5);
@@ -34,6 +35,7 @@ List<dynamic> videos = [];
 bool isLoading = false;
 bool hasSearched = false;
 bool isInvalidCode = false;
+int eventCount = 0; // approved activities for the searched class
 
 // The codes that were actually searched (the text fields can change after)
 String _searchedSchoolId = '';
@@ -129,7 +131,11 @@ isInvalidCode = false;
 videos = [];
 });
 
-final result = await ApiService.getSchoolVideos(schoolId, standardId);
+  final lessonsFuture = ApiService.getSchoolVideos(schoolId, standardId);
+  final eventsFuture = ApiService.getSchoolEvents(schoolId, standardId);
+  final result = await lessonsFuture;
+  final events = await eventsFuture;
+  final hasEvents = events != null && events.isNotEmpty;
 if (!mounted) return;
 
 setState(() {
@@ -137,7 +143,8 @@ isLoading = false;
 hasSearched = true;
 _searchedSchoolId = schoolId;
 _searchedStandardId = standardId;
-if (result.isEmpty) {
+eventCount = events?.length ?? 0;
+if (result.isEmpty && !hasEvents) {
 isInvalidCode = true;
 videos = [];
 } else {
@@ -147,7 +154,7 @@ videos = result;
 });
 
 // Only remember codes that actually returned lessons
-if (result.isNotEmpty) {
+  if (result.isNotEmpty || hasEvents) {
 _saveCodes(schoolId, standardId);
 }
 }
@@ -613,7 +620,107 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
   // ─────────────────────────────────────────
   // STATE 3 — SUBJECTS (lessons grouped on the phone)
   // ─────────────────────────────────────────
+  // Activities card on top, then the lesson subjects (if the class has lessons)
   Widget _buildSubjects() {
+    return Column(
+      children: [
+        if (eventCount > 0) _buildActivitiesCard(),
+        if (videos.isEmpty) _buildNoLessonsNote() else _buildLessonSubjects(),
+      ],
+    );
+  }
+
+  void _openEvents() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SchoolEventsScreen(
+          schoolId: _searchedSchoolId,
+          standardId: _searchedStandardId,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActivitiesCard() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        elevation: 1,
+        shadowColor: Color(0x143C3489),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: _openEvents,
+          child: Padding(
+            padding: EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: Color(0xFF3C3489),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.celebration_rounded, color: Colors.white, size: 24),
+                ),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'School Activities',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
+                      ),
+                      Text(
+                        'Annual Day, Sports Day and more',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _muted),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFE6F1FB),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    eventCount == 1 ? '1 activity' : '$eventCount activities',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _schoolBlue),
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: _schoolBlue, size: 24),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoLessonsNote() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.all(18),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Text(
+        'No lessons for this class yet.',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _muted),
+      ),
+    );
+  }
+
+  Widget _buildLessonSubjects() {
     final groups = groupBySubject(videos);
 
     return Column(
