@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'screens/auth_gate.dart';
+import 'services/session_client.dart';
 
 void main() {
-  runApp(const MyApp());
+  http.runWithClient(() => runApp(const MyApp()), () => SessionClient());
 }
 
 class MyApp extends StatelessWidget {
@@ -13,6 +15,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'KidLearn',
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
+      scaffoldMessengerKey: messengerKey,
       theme: ThemeData(
         scaffoldBackgroundColor: const Color(0xFF7F77DD),
       ),
