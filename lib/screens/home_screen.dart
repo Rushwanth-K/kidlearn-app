@@ -6,6 +6,7 @@ import 'online_screen.dart';
 import 'offline_screen.dart';
 import 'parent_dashboard_screen.dart';
 import 'locked_screen.dart';
+import 'parent_pin_screens.dart';
 import '../screen_time_service.dart';
 import '../services/api_service.dart';
 import 'school_videos_screen.dart';
@@ -45,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
     loadScreenTime();
     _loadParentName();
     _loadParentId();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ensurePin());
     _homeTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       loadScreenTime();
     });
@@ -73,6 +75,23 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _parentId = id;
     });
+  }
+
+  // A parent without a PIN creates one before the child gets the phone
+  Future<void> _ensurePin() async {
+    if (await ParentPin.exists() || !mounted) return;
+    await requireParentPin(context);
+  }
+
+  Future<void> _openParentDashboard() async {
+    if (!await requireParentPin(context) || !mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ParentDashboardScreen(parentId: _parentId),
+      ),
+    );
+    loadScreenTime();
   }
 
   String _getGreeting() {
@@ -517,12 +536,7 @@ class _HomeScreenState extends State<HomeScreen> {
       shape: shape,
       child: InkWell(
         customBorder: shape,
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ParentDashboardScreen(parentId: _parentId),
-          ),
-        ).then((_) => loadScreenTime()),
+        onTap: _openParentDashboard,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           alignment: Alignment.center,
