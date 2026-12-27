@@ -222,8 +222,8 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       child: Slider(
                         value: selectedAge.toDouble(),
                         min: 1,
-                        max: 7,
-                        divisions: 6,
+                        max: 18,
+                        divisions: 17,
                         label: '$selectedAge years',
                         onChanged: (value) {
                           setState(() => selectedAge = value.toInt());
@@ -234,12 +234,7 @@ class _ChildProfileScreenState extends State<ChildProfileScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('1 yr', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('2', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('3', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('4', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('5', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('6', style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('7 yr', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        Text('18 yr', style: TextStyle(fontSize: 10, color: Colors.grey)),
                       ],
                     ),
 

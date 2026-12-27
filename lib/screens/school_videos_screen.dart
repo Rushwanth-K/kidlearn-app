@@ -36,6 +36,7 @@ bool isLoading = false;
 bool hasSearched = false;
 bool isInvalidCode = false;
 int eventCount = 0; // approved activities for the searched class
+String _query = ''; // lesson search text
 
 // The codes that were actually searched (the text fields can change after)
 String _searchedSchoolId = '';
@@ -142,6 +143,7 @@ setState(() {
 isLoading = false;
 hasSearched = true;
 _searchedSchoolId = schoolId;
+_query = '';
 _searchedStandardId = standardId;
 eventCount = events?.length ?? 0;
 if (result.isEmpty && !hasEvents) {
@@ -625,7 +627,12 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
     return Column(
       children: [
         if (eventCount > 0) _buildActivitiesCard(),
-        if (videos.isEmpty) _buildNoLessonsNote() else _buildLessonSubjects(),
+        if (videos.isEmpty)
+          _buildNoLessonsNote()
+        else ...[
+          _buildSearchBox(),
+          if (_query.trim().isEmpty) _buildLessonSubjects() else _buildSearchResults(),
+        ],
       ],
     );
   }
@@ -702,7 +709,50 @@ style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
       ),
     );
   }
+  Widget _buildSearchBox() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: TextField(
+        onChanged: (value) => setState(() => _query = value),
+        decoration: InputDecoration(
+          hintText: 'Search lessons or subjects',
+          prefixIcon: const Icon(Icons.search_rounded, color: _schoolBlue),
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildSearchResults() {
+    final q = _query.trim().toLowerCase();
+    final found = videos
+        .where((v) => '${v['title']} ${v['category']}'.toLowerCase().contains(q))
+        .toList();
+
+    if (found.isEmpty) {
+      return const Text('No lessons match.', style: TextStyle(color: _muted));
+    }
+
+    return Column(
+      children: [
+        for (final v in found)
+          Card(
+            color: Colors.white,
+            margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: ListTile(
+              leading: const Icon(Icons.play_circle_fill_rounded, color: _schoolBlue),
+              title: Text('${v['title']}'),
+              subtitle: Text(
+                '${v['category']} · ${v['lesson_stage'] == 'postlearn' ? 'Post-learn' : 'Pre-learn'}',
+              ),
+              onTap: () => _openVideo(v),
+            ),
+          ),
+      ],
+    );
+  }
   Widget _buildNoLessonsNote() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
